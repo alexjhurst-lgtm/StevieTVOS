@@ -1,0 +1,9 @@
+# Engineering instructions
+
+Read docs/PRODUCT.md first. Import CleanFrame from its upstream repository at a pinned revision; preserve licence, notices and provenance. Do not overwrite these project documents. Inspect upstream before selecting dependencies. Prefer lightweight existing web stack and Tizen-compatible JavaScript; isolate platform APIs behind adapters and provide browser simulator. Build cohesive release on feature branch with reviewable commits.
+
+Architecture: UI shell, directional focus manager, design tokens, feature modules, capability registry, platform adapter, provider interfaces, versioned local preferences, bounded image cache, optional authenticated bridge. No mandatory cloud or local server. Use forest/charcoal, warm ivory, restrained typography, generous spacing, high contrast focus, reduced motion, 16:9 ten-foot layouts. Avoid remote fonts and heavyweight frameworks unless justified by measured performance.
+
+Safety: no native Home/startup writes, undocumented execution workarounds, root, firmware changes, app removals or security changes without explicit separate approval and verified recovery. Do not assume background timers survive native Art Mode. Never upload or switch artwork while viewing TV. Keep credentials, signing keys, device identifiers, IP addresses and personal data outside Git. Verify artwork rights and provider terms. Do not expose an unauthenticated LAN service. No fake live data.
+
+Tests: lint, unit tests for navigation, state, scheduling, cache and capabilities; browser end-to-end tests for each module, offline/error paths and focus; package validation; hardware checklist for launch, streaming, HDMI, native Art Mode, standby and rollback. Report actual test results and outstanding hardware gates. Do not deploy automatically. Deliver preview, signed-package instructions, release notes and rollback guide. Ask owner only for product choices, access or hardware validation.
