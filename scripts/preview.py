@@ -1,4 +1,4 @@
-"""Serve the actual TV UI and the retained design gallery on this Mac."""
+"""Serve StevieTVOS and the retained CleanFrame launcher on loopback."""
 import argparse
 import io
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -46,7 +46,7 @@ class Preview(SimpleHTTPRequestHandler):
     def do_GET(self):
         if urlsplit(self.path).path == '/':
             self.send_response(302)
-            self.send_header('Location', '/home/')
+            self.send_header('Location', '/home/stevie.html')
             self.end_headers()
             return
         super().do_GET()
@@ -62,5 +62,5 @@ if __name__ == '__main__':
     args = parser.parse_args()
     server = PreviewServer(('127.0.0.1', args.port), Preview)
     server.include_private_fonts = not args.public_fonts
-    print('CleanFrame preview: http://127.0.0.1:' + str(server.server_port) + '/home/', flush=True)
+    print('StevieTVOS preview: http://127.0.0.1:' + str(server.server_port) + '/home/stevie.html', flush=True)
     server.serve_forever()

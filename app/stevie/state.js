@@ -1,0 +1,92 @@
+(function () {
+  'use strict';
+  var S = window.Stevie = {};
+  var key = 'stevietvos.preferences';
+  var version = 1;
+  function array(value, pattern, limit) {
+    return Array.isArray(value) ? value.filter(function (item, index) {
+      return typeof item === 'string' && pattern.test(item) && value.indexOf(item) === index;
+    }).slice(0, limit) : [];
+  }
+  function port(value) {
+    return typeof value === 'number' && value >= 0 && value <= 99 && value % 1 === 0 ? value : null;
+  }
+  function normalise(value) {
+    value = value && typeof value === 'object' ? value : {};
+    var aliases = value.aliases || {};
+    var result = {
+      layout: value.layout === 'compact' ? 'compact' : 'gallery',
+      motion: value.motion === 'reduced' ? 'reduced' : 'system',
+      contrast: value.contrast === true,
+      clock: value.clock !== false,
+      startup: value.startup === true,
+      lastInput: port(value.lastInput),
+      resumeInput: value.resumeInput === true,
+      aliases: {},
+      inputPins: array(value.inputPins, /^\d{1,2}$/, 16),
+      dock: array(value.dock, /^[a-z0-9_.-]{1,100}$/i, 8),
+      dockConfigured: value.dockConfigured === true,
+      favourites: array(value.favourites, /^[a-z0-9-]{1,64}$/i, 100)
+    };
+    Object.keys(aliases).forEach(function (id) {
+      if (/^\d{1,2}$/.test(id) && typeof aliases[id] === 'string') {
+        var label = aliases[id].trim().slice(0, 24);
+        if (label) result.aliases[id] = label;
+      }
+    });
+    return result;
+  }
+  function store(storage) {
+    var data = normalise(), problem = '', readOnly = false;
+    try {
+      var raw = storage().getItem(key);
+      if (raw !== null) {
+        var saved = JSON.parse(raw);
+        if (saved && typeof saved.version === 'number' && saved.version > version) {
+          readOnly = true;
+          problem = 'Preferences use a newer version. Reset to save changes on this version.';
+        } else if (saved && saved.version === 1) {
+          data = normalise(saved.data);
+        } else if (saved && (saved.version === 0 || !Object.prototype.hasOwnProperty.call(saved, 'version'))) {
+          var old = saved.version === 0 ? saved.data || {} : saved;
+          data = normalise(old);
+          if (!data.clock || old.showClock === false) data.clock = false;
+        } else {
+          problem = 'Preferences could not be read. Defaults are in use.';
+        }
+      }
+    } catch (error) { problem = 'Preferences could not be read. Defaults are in use.'; }
+    return {
+      get: function () { return normalise(data); },
+      problem: function () { return problem; },
+      update: function (changes) {
+        if (readOnly) return false;
+        var next = normalise(data);
+        Object.keys(changes).forEach(function (field) { next[field] = changes[field]; });
+        next = normalise(next);
+        try {
+          storage().setItem(key, JSON.stringify({version: version, data: next}));
+          problem = '';
+          data = next;
+          return true;
+        } catch (error) {
+          problem = 'Could not save preferences. Previous settings are still in use.';
+          return false;
+        }
+      },
+      reset: function () {
+        try {
+          storage().removeItem(key);
+          data = normalise();
+          problem = '';
+          readOnly = false;
+          return true;
+        } catch (error) {
+          problem = 'Could not reset preferences. Previous settings are still in use.';
+          return false;
+        }
+      }
+    };
+  }
+  S.state = { key: key, create: store };
+}());

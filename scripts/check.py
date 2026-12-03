@@ -19,7 +19,7 @@ for tag in ['content', 'icon']:
 assert all((app / name).is_file() for name in ['main.js', 'style.css'])
 for reference in ['assets/wallpapers/catalog.js', 'assets/adaptive-ink.js', 'assets/font-catalog.js']:
     assert (app / reference).is_file(), 'Missing runtime catalogue: ' + reference
-for filename in ['index.html']:
+for filename in ['index.html', 'stevie.html']:
     source = (app / filename).read_text()
     pattern = r'(?:src|href)=[\"\']([^\"\']+)' if filename.endswith('.html') else r'from\s+[\"\']([^\"\']+)'
     for reference in re.findall(pattern, source):
@@ -37,6 +37,9 @@ for css in app.rglob('*.css'):
             assert (css.parent / reference.split('?')[0]).is_file(), 'Missing CSS resource: ' + reference
 # These resource names are constructed at runtime, so HTML/CSS reference checks cannot find them.
 walls = json.loads((app / 'assets/wallpapers/SOURCES.json').read_text())
+credits_source = (app / 'stevie/credits.js').read_text()
+credits = json.loads(credits_source.split('=', 1)[1].strip().rstrip(';'))
+assert credits == {wall['id']: [wall['credit'], wall['source']] for wall in walls}, 'StevieTVOS photo attribution differs from the asset source register'
 for wall in walls:
     for field in ['src', 'thumb']:
         assert (app / wall[field]).is_file(), 'Missing wallpaper: ' + wall[field]

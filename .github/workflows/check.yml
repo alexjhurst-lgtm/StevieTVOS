@@ -27,7 +27,9 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run check:tools
+      - run: npm run check:core
       - run: npm run check:public
       - run: npx playwright install --with-deps chromium
       - run: npm run check:browser
+      - run: npm run check:stevie
       - run: npm run export:public
