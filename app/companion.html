@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; form-action 'none'; object-src 'none'; base-uri 'none'">
+<title>StevieTVOS Companion</title>
+<link rel="stylesheet" href="stevie/companion.css">
+</head>
+<body>
+<main>
+<a href="./stevie.html">StevieTVOS</a>
+<h1>Companion settings</h1>
+<p>Pair with the local bridge to stage display and accessibility preferences for review on the screen.</p>
+<form id="pair">
+<label for="code">Companion pairing code</label>
+<input id="code" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" autocomplete="off" required>
+<button type="submit">Pair</button>
+</form>
+<form id="preferences" hidden>
+<label for="layout">Home layout</label>
+<select id="layout"><option value="gallery">Gallery</option><option value="compact">Compact</option></select>
+<label for="motion">Motion</label>
+<select id="motion"><option value="system">System preference</option><option value="reduced">Reduce motion</option></select>
+<label><input id="clock" type="checkbox" checked> Show clock</label>
+<label><input id="contrast" type="checkbox"> High contrast</label>
+<label><input id="matte" type="checkbox"> Matte presentation</label>
+<button type="submit">Stage preferences</button>
+<button type="button" id="disconnect">Disconnect</button>
+</form>
+<p id="result" role="status"></p>
+</main>
+<script src="stevie/companion.js"></script>
+</body>
+</html>

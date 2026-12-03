@@ -33,3 +33,11 @@ Photographers retain their rights. Wallpapers, thumbnails, panel backgrounds and
 Development dependencies retain the licences in their npm packages. They are not copied into the TV JavaScript runtime.
 
 `npm run export:public` excludes private fonts and includes this notice and the root MIT licence. Preserve the included font and icon licence texts. Review [public release preparation](docs/public-release.md) before publishing a repository or download.
+
+## WP02 open data
+
+| Material | Terms and source |
+| --- | --- |
+| Cleveland Museum of Art catalogue and linked images | Only records marked CC0 by the museum enter the normalized catalogue. Attribution and source links remain in the interface. The local file contains derived metadata only. [Museum Open Access](https://www.clevelandart.org/open-access) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Optional forecast from Open-Meteo | Data attributed on the Weather route under CC BY 4.0. The public endpoint is used for opt-in, noncommercial household access. [Open-Meteo API](https://github.com/open-meteo/open-meteo) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Ambient sound | `app/assets/ambient/forest-air.wav` is original generated filtered noise, distributed under the project licence. |
