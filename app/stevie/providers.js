@@ -33,7 +33,7 @@
       sports: unavailable('A sports data provider is required for teams, fixtures and golf.'),
       homeControl: unavailable('Pair a supported home hub when the integration becomes available.'),
       ambient: {read: function () {
-        return Promise.resolve(result('ready', collection.slice(0, 4)));
+        return Promise.resolve(result('ready', collection.slice(0, 8)));
       }},
       memories: unavailable('An authorised photo source is required to browse albums.'),
       connect: unavailable('Companion pairing is unavailable in this build.')

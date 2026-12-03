@@ -12,7 +12,7 @@ identity = manifest.find('t:application', ns)
 assert identity is not None, 'Missing application identity'
 assert identity.get('package') == 'nClrkHome1', 'Keep the installed package identity stable'
 assert identity.get('id') == 'nClrkHome1.FrameHome', 'Keep the installed application ID stable'
-assert manifest.get('version') == json.loads((root / 'package.json').read_text())['version'], 'Manifest/package versions differ'
+assert manifest.get('version') == json.loads((root / 'package.json').read_text())['version'].split('-', 1)[0], 'Manifest/package versions differ'
 for tag in ['content', 'icon']:
     node = manifest.find('w:' + tag, ns)
     assert node is not None and (app / node.get('src', '')).is_file(), 'Missing ' + tag + ' file'
@@ -37,7 +37,8 @@ for css in app.rglob('*.css'):
             assert (css.parent / reference.split('?')[0]).is_file(), 'Missing CSS resource: ' + reference
 # These resource names are constructed at runtime, so HTML/CSS reference checks cannot find them.
 walls = json.loads((app / 'assets/wallpapers/SOURCES.json').read_text())
-assert (app / 'assets/collections/cleveland.js').is_file(), 'Missing Cleveland catalogue metadata'
+for catalogue in ('cleveland.js', 'national-gallery.js'):
+    assert (app / 'assets/collections' / catalogue).is_file(), 'Missing museum catalogue metadata'
 credits_source = (app / 'stevie/credits.js').read_text()
 credits = json.loads(credits_source.split('=', 1)[1].strip().rstrip(';'))
 assert credits == {wall['id']: [wall['credit'], wall['source']] for wall in walls}, 'StevieTVOS photo attribution differs from the asset source register'

@@ -8,7 +8,7 @@ from pathlib import Path
 import json
 import re
 import zipfile
-from local_config import override_identity
+from local_config import override_identity, validate_bridge_origin
 from private_files import check_widget, generated_path, private_path, secret_content
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -66,12 +66,27 @@ def font_overlay(root=ROOT, include_private=True):
     return assets
 
 
-def write_widget_archive(output, root=ROOT, include_private=True, identity=None):
+def zip_bytes(package, name, data):
+    entry = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
+    entry.compress_type = zipfile.ZIP_DEFLATED
+    entry.external_attr = 0o100644 << 16
+    package.writestr(entry, data)
+
+
+def write_widget_archive(output, root=ROOT, include_private=True, identity=None, bridge_origin=None):
     """Create an unsigned archive without reading signing or device settings."""
     app = root / 'app'
     overlay = font_overlay(root, include_private)
-    if identity is not None:
-        overlay['config.xml'] = override_identity((app / 'config.xml').read_bytes(), identity)
+    if identity is not None or bridge_origin is not None:
+        manifest = (app / 'config.xml').read_bytes()
+        if identity is not None:
+            manifest = override_identity(manifest, identity)
+        if bridge_origin is not None:
+            origin = validate_bridge_origin(bridge_origin)
+            access = ('  <access origin="' + origin + '"/>\n</widget>').encode()
+            manifest = manifest.replace(b'</widget>', access, 1)
+            overlay['stevie/bridge-origin.js'] = ('window.StevieBridgeOrigin = ' + json.dumps(origin) + ';\n').encode()
+        overlay['config.xml'] = manifest
     with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED, allowZip64=False) as package:
         for source in sorted(app.rglob('*')):
             name = source.relative_to(app).as_posix()
@@ -88,11 +103,11 @@ def write_widget_archive(output, root=ROOT, include_private=True, identity=None)
             if name.startswith('assets/private-fonts/'):
                 raise ValueError('Private font binaries must stay in .local/, not app/.')
             if name not in overlay and is_runtime_source(name):
-                package.write(source, name)
+                zip_bytes(package, name, source.read_bytes())
         for name, source in sorted(overlay.items()):
             if isinstance(source, Path):
-                package.write(source, name)
+                zip_bytes(package, name, source.read_bytes())
             else:
-                package.writestr(name, source)
+                zip_bytes(package, name, source)
     check_widget(output)
 

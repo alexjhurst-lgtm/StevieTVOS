@@ -44,21 +44,21 @@
       image.alt = selected.title;
       var favourite = prefs.favourites.indexOf(selected.id) >= 0;
       var panel = actions(button('view-picture', ambient ? 'Start scene' : 'View full screen', function () { c.display(selected, {ambient: ambient, track: !ambient}); }, 'primary', true),
-        !selected.remote ? button('rotate-preview', 'Start four-hour rotation', function () {
-          var local = items.filter(function (item) { return !item.remote; });
-          c.display(selected, {ambient: ambient, rotation: local, track: !ambient});
+        (items.length > 1 || ambient) ? button('rotate-preview', 'Start four-hour rotation', function () {
+          c.display(selected, {ambient: ambient, rotation: items, track: !ambient});
         }) : null,
         ambient ? null : button('favourite-picture', favourite ? 'Remove favourite' : 'Add favourite', function () {
           c.save({favourites: toggle(prefs.favourites, selected.id)});
         }), button('picture-back', 'Back', c.back));
       return append(out, head(selected.title, [selected.credit, selected.date, selected.collection, selected.rights, 'In-app display'].filter(Boolean).join(' · ')),
         append(node('div', 'detail'), image, panel),
-        selected.remote ? node('p', 'muted', selected.source) : null);
+        selected.remote ? node('p', 'muted', [selected.width ? selected.width + ' × ' + selected.height + ' source pixels' : 'Source dimensions unavailable',
+          selected.source].join(' · ')) : null);
     }
     if (favourites) items = items.filter(function (item) { return prefs.favourites.indexOf(item.id) >= 0; });
     append(out, head(ambient ? 'Ambient' : favourites ? 'Favourites' : viewed ? 'Recently viewed' : 'Gallery',
       ambient ? 'Full-screen scenes and optional audio while StevieTVOS is open.' :
-        museum ? 'The Cleveland Museum of Art · CC0 catalogue' : 'Browse the offline photography collection.'),
+        museum ? 'Cleveland Museum of Art & National Gallery of Art · CC0' : 'Browse the offline photography collection.'),
       ambient ? null : actions(favourites || viewed ? null : button('gallery-search', c.search ? 'Search: ' + c.search : 'Search collection', function () {
         c.edit('Search collection', c.search, 32, c.searchGallery);
       }), !favourites && !viewed && c.search ? button('gallery-clear', 'Clear search', function () { c.searchGallery(''); }) : null,

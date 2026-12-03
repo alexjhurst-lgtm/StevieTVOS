@@ -37,3 +37,54 @@ button:focus, input:focus, select:focus, a:focus {
   outline: 3px solid #f2e8b5;
   outline-offset: 3px;
 }
+
+details {
+  border-top: 1px solid #546652;
+  padding: .55rem 0;
+}
+
+details label {
+  display: block;
+  margin: .45rem 0 .15rem;
+}
+
+details button, details textarea, details select {
+  max-width: 100%;
+  margin: .3rem 0;
+}
+
+details textarea {
+  width: 100%;
+  font: inherit;
+  background: #25372a;
+  color: #f6f0e2;
+  border: 1px solid #97a98d;
+  border-radius: .35rem;
+}
+
+.inline, .art-list {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.inline input {
+  min-width: 0;
+  margin-right: .3rem;
+}
+
+.art-list button {
+  width: 100%;
+  text-align: left;
+}
+
+.art-list img {
+  width: 3.6rem;
+  height: 2.4rem;
+  object-fit: cover;
+  vertical-align: middle;
+  margin-right: .45rem;
+}
+
+[hidden] {
+  display: none !important;
+}

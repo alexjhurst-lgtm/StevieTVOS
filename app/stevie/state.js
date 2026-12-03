@@ -2,7 +2,7 @@
   'use strict';
   var S = window.Stevie = {};
   var key = 'stevietvos.preferences';
-  var version = 2;
+  var version = 3;
   function array(value, pattern, limit) {
     return Array.isArray(value) ? value.filter(function (item, index) {
       return typeof item === 'string' && pattern.test(item) && value.indexOf(item) === index;
@@ -29,6 +29,15 @@
       favourites: array(value.favourites, /^[a-z0-9-]{1,64}$/i, 100),
       museum: value.museum === true,
       matte: value.matte === true,
+      artworkMode: ['automatic', 'matte', 'fill'].indexOf(value.artworkMode) >= 0 ? value.artworkMode :
+        value.matte === true ? 'matte' : 'automatic',
+      crop: ['center', 'top', 'bottom', 'fit'].indexOf(value.crop) >= 0 ? value.crop : 'center',
+      rotationMode: ['collection', 'favourites'].indexOf(value.rotationMode) >= 0 ? value.rotationMode : 'collection',
+      briefing: value.briefing !== false,
+      retainPhotos: value.retainPhotos === true,
+      ambientVolume: [15, 30, 45].indexOf(value.ambientVolume) >= 0 ? value.ambientVolume : 15,
+      calendarFeeds: value.calendarFeeds === true,
+      sportsLive: value.sportsLive === true,
       cacheQuota: [8, 16, 32, 64].indexOf(value.cacheQuota) >= 0 ? value.cacheQuota : 16,
       redact: value.redact !== false,
       weatherLocation: typeof value.weatherLocation === 'string' && /^-?[\d.]+,-?[\d.]+$/.test(value.weatherLocation) ?
@@ -62,7 +71,7 @@
         if (saved && typeof saved.version === 'number' && saved.version > version) {
           readOnly = true;
           problem = 'Preferences use a newer version. Reset to save changes on this version.';
-        } else if (saved && (saved.version === 1 || saved.version === 2)) {
+        } else if (saved && (saved.version === 1 || saved.version === 2 || saved.version === 3)) {
           data = normalise(saved.data);
         } else if (saved && (saved.version === 0 || !Object.prototype.hasOwnProperty.call(saved, 'version'))) {
           var old = saved.version === 0 ? saved.data || {} : saved;

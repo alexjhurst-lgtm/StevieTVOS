@@ -5,11 +5,11 @@ import {test} from 'node:test';
 
 const win = {Intl, URL};
 const context = vm.createContext({window: win, Stevie: {}, Promise, setTimeout, clearTimeout, Date});
-for (const module of ['connected-core', 'image-cache', 'catalogue', 'lifestyle']) {
+for (const module of ['connected-core', 'image-cache', 'catalogue', 'photo-date', 'lifestyle']) {
   const code = fs.readFileSync(new URL('../app/stevie/' + module + '.js', import.meta.url), 'utf8');
   vm.runInContext(code, context);
 }
-const {connectedCore: core, catalogue, lifestyle, imageCache} = context.Stevie;
+const {connectedCore: core, catalogue, lifestyle, imageCache, photoDate} = context.Stevie;
 const artRecords = [
   [11, '1.1', 'The Fields', 'Test Artist', '1890', 'Paintings', 1],
   [12, '1.2', 'Evening', '', '1880', 'Prints', 0],
@@ -26,7 +26,11 @@ test('catalogue paginates, filters, credits and generates trusted high-resolutio
   const filtered = catalogue.search(artRecords, {category: 'Prints', ids: ['cma-12']});
   assert.equal(filtered.items[0].image, filtered.items[0].thumbnail);
   const shipped = vm.runInNewContext(fs.readFileSync(new URL('../app/assets/collections/cleveland.js', import.meta.url), 'utf8') + ';window.StevieCleveland', {window: {}});
-  assert.equal(shipped.length, 12000);
+  const national = vm.runInNewContext(fs.readFileSync(new URL('../app/assets/collections/national-gallery.js', import.meta.url), 'utf8') + ';window.StevieNationalGallery', {window: {}});
+  assert.equal(shipped.length, 4500);
+  assert.equal(national.length, 7500);
+  assert.equal(new Set(national.map(row => row[0])).size, national.length);
+  assert.equal(catalogue.search(national, {limit: 1}).items[0].collection, 'National Gallery of Art');
   assert.equal(new Set(shipped.map(row => row[0])).size, shipped.length);
   assert.equal(new Set(shipped.map(row => row[1])).size, shipped.length);
 });
@@ -162,4 +166,29 @@ test('sports preserves source timestamp, timezone and score, ignores invalid or 
   assert.equal(payload.events.length, 1);
   assert.equal(payload.events[0].at, Date.parse('2026-12-05T02:00:00Z'));
   assert.equal(payload.events[0].score, '-3');
+});
+
+test('local photo dates use valid EXIF capture timestamps and reject malformed metadata', () => {
+  const tiff = Buffer.alloc(64);
+  tiff.write('II');
+  tiff.writeUInt16LE(42, 2);
+  tiff.writeUInt32LE(8, 4);
+  tiff.writeUInt16LE(1, 8);
+  tiff.writeUInt16LE(34665, 10);
+  tiff.writeUInt16LE(4, 12);
+  tiff.writeUInt32LE(1, 14);
+  tiff.writeUInt32LE(26, 18);
+  tiff.writeUInt16LE(1, 26);
+  tiff.writeUInt16LE(36867, 28);
+  tiff.writeUInt16LE(2, 30);
+  tiff.writeUInt32LE(20, 32);
+  tiff.writeUInt32LE(44, 36);
+  tiff.write('2016:10:09 13:45:22', 44);
+  function jpeg() {
+    return Buffer.concat([Buffer.from([255, 216, 255, 225, 0, 72]), Buffer.from([69, 120, 105, 102, 0, 0]), tiff]);
+  }
+  assert.equal(photoDate.captureDate(jpeg()), new Date(2016, 9, 9, 13, 45, 22).getTime());
+  assert.equal(photoDate.captureDate(jpeg().subarray(0, 18)), null);
+  tiff.write('2016:02:30 13:45:22', 44);
+  assert.equal(photoDate.captureDate(jpeg()), null);
 });

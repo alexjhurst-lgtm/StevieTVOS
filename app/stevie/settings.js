@@ -48,15 +48,20 @@
       setting('startup', 'HDMI 1 on startup', prefs.startup ? 'Requested · unsupported' : 'Off · preference only', !prefs.startup)
     ], 'setting-list'), status('Startup support unavailable', 'The saved preference records your intent. It has no effect on Samsung startup settings.'));
     if (view === 'gallery') append(out, grid([
-      setting('museum', 'Cleveland Museum images', prefs.museum ? 'Enabled' : 'Off · loads images from the museum', !prefs.museum),
-      setting('matte', 'Photo presentation', prefs.matte ? 'Matte' : 'Edge-to-edge', !prefs.matte),
+      setting('museum', 'Museum artwork images', prefs.museum ? 'Enabled' : 'Off · loads National Gallery and Cleveland museum images', !prefs.museum),
+      setting('artworkMode', 'Artwork presentation', prefs.artworkMode,
+        {automatic: 'matte', matte: 'fill', fill: 'automatic'}[prefs.artworkMode]),
+      setting('crop', 'Crop alignment', prefs.crop, {center: 'top', top: 'bottom', bottom: 'fit', fit: 'center'}[prefs.crop]),
+      setting('rotationMode', 'Rotation selection', prefs.rotationMode, prefs.rotationMode === 'collection' ? 'favourites' : 'collection'),
       setting('cacheQuota', 'Image cache quota', prefs.cacheQuota + ' MiB · paired bridge', prefs.cacheQuota === 64 ? 8 : prefs.cacheQuota * 2)
     ], 'setting-list'), status('Image cache', Math.round(c.imageBytes() / 1024) + ' KiB used this session'),
       actions(button('clear-gallery-cache', 'Clear image and forecast caches', c.clearCaches)));
-    if (view === 'privacy') append(out, status('Local permissions', 'Weather sends only opt-in approximate coordinates. Photo and calendar imports stay in this session. Reminder text stays on this device.'),
-      grid([setting('redact', 'Redact names and reminders', prefs.redact ? 'On' : 'Off', !prefs.redact)]),
+    if (view === 'privacy') append(out, status('Local permissions', 'Weather sends only opt-in approximate coordinates. Photo retention is opt-in. Calendar imports stay in this session. Reminder text stays on this device.'),
+      grid([setting('redact', 'Redact names and reminders', prefs.redact ? 'On' : 'Off', !prefs.redact),
+        setting('retainPhotos', 'Keep photo albums after restart', prefs.retainPhotos ? 'On' : 'Off', !prefs.retainPhotos)]),
       actions(button('privacy-recovery', 'Manage local preferences', function () { c.go('settings', 'recovery'); })));
     if (view === 'integrations') {
+      append(out, grid([setting('briefing', 'Daily briefing', prefs.briefing ? 'Shown' : 'Hidden', !prefs.briefing)]));
       append(out, actions(button('clear-integration-cache', 'Clear image and forecast caches', c.clearCaches)));
       Object.keys(connected).forEach(function (id) {
       var response = c.feed(id);

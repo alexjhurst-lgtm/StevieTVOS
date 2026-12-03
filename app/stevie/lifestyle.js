@@ -89,25 +89,98 @@
     return 'Thunderstorms';
   }
   function create(request, bridge) {
-    var agenda = null, fixtures = null, photos = [], weather = null, pending = null, generation = 0;
+    var agenda = null, fixtures = null, remoteCalendar = null, remoteSports = null, photos = [], weather = null, pending = null, generation = 0;
+    var vault = Stevie.photoVault && Stevie.photoVault.create(window.indexedDB), restored = null;
+    var photoEpoch = 0, writes = Promise.resolve();
     function release() {
       photos.forEach(function (photo) { window.URL.revokeObjectURL(photo.image); });
       photos = [];
     }
-    function importPhotos(files, album) {
-      var accepted = [], bytes = 0;
-      Array.prototype.slice.call(files, 0, 40).forEach(function (file, index) {
-        if (!/^image\/(?:jpeg|png|webp)$/.test(file.type) || file.size > 8 * 1048576 ||
-          file.size <= 0 || bytes + file.size > 32 * 1048576) return;
-        bytes += file.size;
-        var url = window.URL.createObjectURL(file);
-        accepted.push({id: 'memory-' + index, title: label(file.name.replace(/\.[^.]+$/, ''), 65),
-          image: url, thumbnail: url, album: label(album, 32) || 'Local import', at: file.lastModified, rights: 'Your local photo'});
+    function photoModel(record) {
+      var url = window.URL.createObjectURL(record.blob);
+      return {id: record.id, title: record.title, image: url, thumbnail: url, album: record.album,
+        at: record.at, dateSource: record.dateSource || 'File date', rights: 'Your local photo', blob: record.blob};
+    }
+    function records(items) {
+      return items.map(function (photo) {
+        return {id: photo.id, title: photo.title, album: photo.album, at: photo.at, dateSource: photo.dateSource, blob: photo.blob};
       });
-      if (!accepted.length) throw new Error('Choose JPEG, PNG or WebP photos within the import limits.');
+    }
+    function restore(persist) {
+      if (!persist || !vault) return Promise.resolve();
+      if (!restored) {
+        var stamp = photoEpoch;
+        restored = vault.read().then(function (saved) {
+          if (stamp !== photoEpoch || photos.length || !Array.isArray(saved)) return;
+          var total = 0;
+          photos = saved.slice(0, 48).filter(function (record) {
+            if (!record.blob || !/^image\/(?:jpeg|png|webp)$/.test(record.blob.type)) return false;
+            total += record.blob.size;
+            return total <= 48 * 1048576;
+          }).map(photoModel);
+        }).catch(function () {});
+      }
+      return restored;
+    }
+    function importPhotos(files, album, persist) {
+      return restore(persist).then(function () {
+        var name = label(album, 32) || 'Local import';
+        var kept = photos.filter(function (photo) { return photo.album !== name; });
+        var albumNames = kept.map(function (photo) { return photo.album; }).filter(function (value, index, array) {
+          return array.indexOf(value) === index;
+        });
+        if (albumNames.length >= 4) throw new Error('The four-album limit is reached. Remove an album first.');
+        var bytes = kept.reduce(function (sum, photo) { return sum + photo.blob.size; }, 0);
+        var accepted = [];
+        Array.prototype.slice.call(files, 0, 48 - kept.length).forEach(function (file, index) {
+          if (!/^image\/(?:jpeg|png|webp)$/.test(file.type) || file.size > 8 * 1048576 ||
+            file.size <= 0 || bytes + file.size > 48 * 1048576) return;
+          bytes += file.size;
+          accepted.push(photoModel({id: 'memory-' + Date.now() + '-' + index, title: label(file.name.replace(/\.[^.]+$/, ''), 65),
+            blob: file, album: name, at: file.lastModified}));
+        });
+        if (!accepted.length) throw new Error('Choose JPEG, PNG or WebP photos within the local storage limits.');
+        var epoch = ++photoEpoch;
+        return Promise.all(accepted.map(function (photo) {
+          return Stevie.photoDate.read(photo.blob).then(function (capture) {
+            if (capture !== null) { photo.at = capture; photo.dateSource = 'Capture date'; }
+          });
+        })).then(function () {
+          if (epoch !== photoEpoch) {
+            accepted.forEach(function (photo) { window.URL.revokeObjectURL(photo.image); });
+            throw new Error('Album was cleared before the import completed.');
+          }
+          photos.filter(function (photo) { return photo.album === name; }).forEach(function (photo) {
+            window.URL.revokeObjectURL(photo.image);
+          });
+          photos = kept.concat(accepted);
+          return persist && vault ? saveVault(records(photos)).catch(function () {
+            throw new Error('Photos opened in this session, but this browser could not persist the album.');
+          }) : null;
+        }).then(function () { return accepted.length; });
+      });
+    }
+    function saveVault(current) {
+      if (!vault) return Promise.resolve();
+      var task = writes.then(function () { return vault.write(current); });
+      writes = task.catch(function () {});
+      return task;
+    }
+    function removeAlbum(name, persist) {
+      photoEpoch += 1;
+      var removed = photos.filter(function (photo) { return photo.album === name; });
+      removed.forEach(function (photo) { window.URL.revokeObjectURL(photo.image); });
+      photos = photos.filter(function (photo) { return photo.album !== name; });
+      return persist ? saveVault(records(photos)) : Promise.resolve();
+    }
+    function clearPhotos() {
+      photoEpoch += 1;
+      restored = Promise.resolve();
       release();
-      photos = accepted;
-      return photos.length;
+      if (!vault) return Promise.resolve();
+      var task = writes.then(vault.clear);
+      writes = task.catch(function () {});
+      return task;
     }
     function forecast(location, online) {
       var key = location.lat + ',' + location.lon, now = Date.now();
@@ -116,12 +189,19 @@
       if (pending && pending.key === key) return pending.promise;
       var stamp = generation;
       var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + location.lat + '&longitude=' + location.lon +
-        '&current=temperature_2m,weather_code&timezone=auto';
+        '&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&forecast_days=5&timezone=auto';
       var promise = request(url, 'json', {maximum: 100000}).then(function (payload) {
         var current = payload && payload.current;
         if (!current || typeof current.temperature_2m !== 'number' || typeof current.weather_code !== 'number') throw new Error('Invalid forecast');
         if (stamp !== generation) return null;
-        weather = {key: key, at: now, updatedAt: new Date(now).toISOString(),
+        var daily = payload.daily || {};
+        var days = Array.isArray(daily.time) && Array.isArray(daily.temperature_2m_min) &&
+          Array.isArray(daily.temperature_2m_max) && Array.isArray(daily.weather_code) ?
+          daily.time.slice(0, 5).map(function (time, index) {
+            return {title: label(time, 12), detail: weatherDescription(daily.weather_code[index]) + ' · ' +
+              Math.round(daily.temperature_2m_min[index]) + '–' + Math.round(daily.temperature_2m_max[index]) + ' °C'};
+          }).filter(function (entry) { return entry.title && entry.detail.indexOf('NaN') < 0; }) : [];
+        weather = {key: key, at: now, updatedAt: new Date(now).toISOString(), days: days,
           description: Math.round(current.temperature_2m) + ' °C · ' + weatherDescription(current.weather_code)};
         return weather;
       }).catch(snapshot).then(function (result) {
@@ -137,56 +217,87 @@
     function today(prefs, online) {
       var location = coords(prefs.weatherLocation);
       var fetch = location ? forecast(location, online) : Promise.resolve(null);
-      return fetch.then(function (current) {
+      var calendarRead = prefs.calendarFeeds && bridge.paired() && online ?
+        bridge.read('calendar').then(function (data) {
+          if (data.calendar) remoteCalendar = {events: calendar(data.calendar), at: data.updatedAt, stale: data.stale};
+        }).catch(function () {}) : Promise.resolve();
+      return Promise.all([fetch, calendarRead]).then(function (results) {
+        var current = results[0];
+        var feed = prefs.calendarFeeds && bridge.paired() ? remoteCalendar : null;
+        var active = feed || agenda;
         var dayStart = new Date();
         dayStart.setHours(0, 0, 0, 0);
-        var events = agenda && agenda.events.filter(function (event) { return event.at >= dayStart.getTime(); });
-        var rows = {Calendar: (events || []).slice(0, 12).map(function (event) {
+        var events = active && active.events.filter(function (event) { return event.at >= dayStart.getTime(); });
+        var rows = {Weather: current ? current.days : [], Calendar: (events || []).slice(0, 12).map(function (event) {
           return {title: prefs.redact ? 'Busy' : event.title, detail: event.allDay ? new Date(event.at).toLocaleDateString() + ' · All day' : localTime(event.at)};
         }), Reminders: prefs.reminders.map(function (reminder) { return {title: prefs.redact ? 'Private reminder' : reminder, detail: 'Local reminder'}; })};
         var sections = {
           Weather: current ? current.description + ' · Open-Meteo (CC BY 4.0)' :
             location ? (online ? 'Forecast unavailable. Refresh to retry.' : 'Offline · no saved forecast for this location.') : 'Opt in with approximate coordinates',
-          Calendar: agenda ? rows.Calendar.length + ' upcoming · imported calendar' : 'Import an authorised calendar export',
+          Calendar: active ? rows.Calendar.length + ' upcoming · ' + (feed ? 'paired calendar' : 'imported calendar') :
+            prefs.calendarFeeds ? 'Paired calendar unavailable' : 'Import an authorised calendar export',
           Reminders: rows.Reminders.length + ' local reminders',
-          Briefing: [current ? current.description : '', events && events.length ? events.length + ' upcoming calendar entries' : '',
+          Briefing: !prefs.briefing ? 'Daily briefing hidden in Settings' : [current ? current.description : '', events && events.length ? events.length + ' upcoming calendar entries' : '',
             prefs.reminders.length ? prefs.reminders.length + ' reminders' : ''].filter(Boolean).join(' · ') || 'Add weather, calendar or reminders'
         };
         var stale = current && (!online || Date.now() - current.at > 30 * 60000);
-        var state = stale ? 'stale' : current || agenda || prefs.reminders.length ? 'ready' : location ?
+        var staleCalendar = feed && (feed.stale || !online);
+        var state = stale || staleCalendar ? 'stale' : current || active || prefs.reminders.length ? 'ready' : location ?
           (online ? 'error' : 'offline') : 'unavailable';
         return response(state, sections, rows, stale ? 'Saved weather reading · ' + localTime(current.at) :
-          'Weather, calendar and reminders stay optional. Imported events are a snapshot.', current ? current.updatedAt : agenda && agenda.at);
+          staleCalendar ? 'Previously fetched calendar entries' : 'Weather, calendar and reminders stay optional.',
+          current ? current.updatedAt : active && active.at);
       });
     }
-    function readSports(prefs) {
-      if (!fixtures) return response('unavailable', {}, {}, 'Import a licensed or household-owned schedule. No live feed is configured.');
-      var team = prefs.sportTeam.toLowerCase();
-      var rows = {Teams: [], Golf: []};
-      fixtures.events.forEach(function (event) {
-        if (event.kind === 'golf' && !prefs.showGolf || event.kind === 'team' && team &&
-          event.team.toLowerCase().split(/[,;]/).map(function (name) { return name.trim(); }).indexOf(team) < 0) return;
-        rows[event.kind === 'golf' ? 'Golf' : 'Teams'].push({title: event.title,
-          detail: [localTime(event.at), event.status, event.score].filter(Boolean).join(' · ')});
+    function readSports(prefs, online) {
+      var read = prefs.sportsLive && bridge.paired() && online ?
+        bridge.read('football').then(function (result) {
+          if (result.events) {
+            remoteSports = sports(JSON.stringify(result));
+            remoteSports.stale = result.stale === true;
+          } else if (remoteSports) remoteSports.stale = true;
+        }).catch(function () { if (remoteSports) remoteSports.stale = true; }) : Promise.resolve();
+      return read.then(function () {
+        var live = prefs.sportsLive && bridge.paired() && remoteSports;
+        if (!fixtures && !live) return response('unavailable', {}, {},
+          prefs.sportsLive ? 'Pair and configure football-data.org or import a permitted snapshot.' :
+            'Import a licensed or household-owned schedule. No live feed is configured.');
+        var team = prefs.sportTeam.toLowerCase();
+        var rows = {Teams: [], Golf: []};
+        var events = (live ? live.events : []).concat(fixtures ? fixtures.events.filter(function (item) {
+          return !live || item.kind === 'golf';
+        }) : []);
+        events.forEach(function (event) {
+          if (event.kind === 'golf' && !prefs.showGolf || event.kind === 'team' && team &&
+            event.team.toLowerCase().split(/[,;]/).map(function (name) { return name.trim(); }).indexOf(team) < 0) return;
+          rows[event.kind === 'golf' ? 'Golf' : 'Teams'].push({title: event.title,
+            detail: [localTime(event.at), event.status, event.score].filter(Boolean).join(' · ')});
+        });
+        rows.Teams = rows.Teams.slice(0, 15);
+        rows.Golf = rows.Golf.slice(0, 15);
+        var active = live || fixtures;
+        var stale = live ? !online || live.stale || Date.now() - Date.parse(active.updatedAt) > 15 * 60000 :
+          Date.now() - Date.parse(active.updatedAt) > 86400000;
+        return response(stale ? 'stale' : 'ready', {Teams: rows.Teams.length + ' fixtures', Golf: prefs.showGolf ? rows.Golf.length + ' events' : 'Golf hidden'},
+          rows, active.source + (live ? ' · provider feed' : ' · imported snapshot') + ' · updated ' +
+          localTime(Date.parse(active.updatedAt)) + (live && rows.Golf.length ? ' · golf from imported snapshot' : ''), active.updatedAt);
       });
-      rows.Teams = rows.Teams.slice(0, 15);
-      rows.Golf = rows.Golf.slice(0, 15);
-      var stale = Date.now() - Date.parse(fixtures.updatedAt) > 86400000;
-      return response(stale ? 'stale' : 'ready', {Teams: rows.Teams.length + ' fixtures', Golf: prefs.showGolf ? rows.Golf.length + ' events' : 'Golf hidden'},
-        rows, fixtures.source + ' · imported snapshot · updated ' + localTime(Date.parse(fixtures.updatedAt)), fixtures.updatedAt);
     }
-    function memories(prefs, filter) {
+    function memories(prefs, filter, album) {
+      return restore(prefs.retainPhotos).then(function () {
       var selected = filter && /^(\d{4})-(\d{2})-(\d{2})$/.exec(filter);
       var now = selected ? new Date(+selected[1], +selected[2] - 1, +selected[3]) : new Date();
-      var matching = photos.filter(function (photo) {
+      var available = photos.filter(function (photo) { return !album || photo.album === album; });
+      var matching = available.filter(function (photo) {
         var date = new Date(photo.at);
         return date.getDate() === now.getDate() && date.getMonth() === now.getMonth() && (!selected || date.getFullYear() === now.getFullYear());
       });
       return response(photos.length ? 'ready' : 'unavailable',
         {Albums: photos.length ? photos.length + ' photos · ' + (prefs.redact ? 'Private album' : photos[0].album) : 'Choose an authorised album',
-          'On this day': matching.length + ' photos · ' + (selected ? filter : 'file dates')},
+          'On this day': matching.length + ' photos · ' + (selected ? filter : 'capture and file dates')},
         {}, prefs.redact ? 'Photo names are hidden and previews appear only after you open the album.' :
-          'Photos remain in this session and appear only after you open the album.', null, {Albums: photos, 'On this day': matching});
+          'Albums appear only after you open them.', null, {Albums: available, 'On this day': matching});
+      });
     }
     function home() {
       if (!bridge.paired()) return Promise.resolve(response('unavailable', {}, {}, 'Pair the optional bridge to discover allowlisted Home Assistant entities.'));
@@ -194,10 +305,11 @@
         var rows = {Lighting: [], Heating: [], Cameras: []};
         (data.entities || []).forEach(function (entity) {
           var section = {light: 'Lighting', climate: 'Heating', camera: 'Cameras'}[entity.kind];
-          if (section) rows[section].push({title: label(entity.name, 80), detail: entity.kind === 'camera' ? 'Discovered · preview disabled' : label(entity.state, 40)});
+          if (section) rows[section].push({title: label(entity.name, 80), detail: entity.kind === 'camera' ? 'Discovered · preview disabled' : label(entity.state, 40),
+            control: entity.id, actions: entity.actions});
         });
         return response(data.configured ? 'ready' : 'unavailable', {}, rows,
-          data.configured ? 'Read-only discovery · Home Assistant' : 'The bridge has no allowlisted Home Assistant entities.',
+          data.configured ? 'Home Assistant · allowlisted devices and controls' : 'The bridge has no allowlisted Home Assistant entities.',
           data.updatedAt);
       });
     }
@@ -205,10 +317,16 @@
       today: today, sports: readSports, memories: memories, home: home,
       calendar: function (text) { agenda = {events: calendar(text), at: new Date().toISOString()}; return agenda.events.length; },
       fixtures: function (text) { fixtures = sports(text); return fixtures.events.length; },
-      photos: importPhotos, disconnect: function (id) {
-        if (id === 'today') { agenda = weather = pending = null; generation += 1; }
-        if (id === 'sports') fixtures = null;
-        if (id === 'memories') release();
+      photos: importPhotos, removeAlbum: removeAlbum, clearPhotos: clearPhotos,
+      albums: function () {
+        return photos.map(function (photo) { return photo.album; }).filter(function (value, index, array) {
+          return array.indexOf(value) === index;
+        });
+      },
+      disconnect: function (id) {
+        if (id === 'today') { agenda = remoteCalendar = weather = pending = null; generation += 1; }
+        if (id === 'sports') fixtures = remoteSports = null;
+        if (id === 'memories') return clearPhotos();
       },
       clear: function () { weather = pending = null; generation += 1; }
     };

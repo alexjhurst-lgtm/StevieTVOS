@@ -2,12 +2,16 @@
 from pathlib import Path
 import hashlib
 import json
+import re
 import zipfile
 
-from font_assets import ROOT, write_widget_archive
+from font_assets import ROOT, write_widget_archive, zip_bytes
 from private_files import check_widget
 
-output = ROOT / 'dist/CleanFrame-public-unsigned.wgt'
+release = json.loads((ROOT / 'package.json').read_text())['version']
+if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?', release):
+    raise ValueError('Invalid release package version')
+output = ROOT / 'dist' / f'StevieTVOS-{release}-public-unsigned.wgt'
 output.parent.mkdir(exist_ok=True)
 write_widget_archive(output, include_private=False)
 with zipfile.ZipFile(output, 'a', zipfile.ZIP_DEFLATED) as archive:
@@ -17,7 +21,7 @@ with zipfile.ZipFile(output, 'a', zipfile.ZIP_DEFLATED) as archive:
     assert 'CleanFramePrivateFontIDs = ["geist", "newsreader"]' in archive.read('assets/font-catalog.js').decode(), 'Unexpected public font catalogue'
     for notice in ['LICENSE', 'THIRD_PARTY_NOTICES.md']:
         assert (ROOT / notice).is_file(), 'Missing distribution notice: ' + notice
-        archive.write(ROOT / notice, notice)
+        zip_bytes(archive, notice, (ROOT / notice).read_bytes())
 check_widget(output)
 # Notices accompany the widget; original upstream asset licences are also in app/.
 for notice in ['LICENSE', 'THIRD_PARTY_NOTICES.md']:

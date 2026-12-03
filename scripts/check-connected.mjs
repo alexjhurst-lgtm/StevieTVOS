@@ -68,13 +68,21 @@ try {
   await page.route('https://api.open-meteo.com/**', async route => {
     if (hold.failWeather) return route.abort();
     assert.match(route.request().url(), /latitude=51\.5&longitude=-0\.2/);
-    return route.fulfill({json: {current: {temperature_2m: 12, weather_code: 2}},
+    return route.fulfill({json: {current: {temperature_2m: 12, weather_code: 2},
+      daily: {time: ['2026-12-04'], temperature_2m_min: [5], temperature_2m_max: [13], weather_code: [0]}},
       headers: {'Access-Control-Allow-Origin': '*'}});
   });
   await page.route(museum + '**', async route => {
     if (!museumImages) return route.abort();
     const filename = new URL(route.request().url()).pathname.split('/').at(-1);
     const path = resolve(museumImages, filename);
+    try { await access(path); } catch { return route.abort(); }
+    return route.fulfill({path, contentType: 'image/jpeg'});
+  });
+  await page.route('https://api.nga.gov/iiif/**', async route => {
+    if (!museumImages) return route.abort();
+    const pathname = new URL(route.request().url()).pathname.split('/');
+    const path = resolve(museumImages, pathname[2] + (pathname[4].includes('3840') ? '_print.jpg' : '_web.jpg'));
     try { await access(path); } catch { return route.abort(); }
     return route.fulfill({path, contentType: 'image/jpeg'});
   });
@@ -99,7 +107,10 @@ try {
   await text(page, '.picture-caption', 'Page 1');
   await id(page, 'museum-category').click();
   await text(page, '#museum-category', 'Paintings');
-  await text(page, '.picture-caption', '426 works');
+  await page.waitForFunction(() => {
+    const caption = document.querySelector('.picture-caption');
+    return caption && Number.parseInt(caption.textContent, 10) > 1000 && Number.parseInt(caption.textContent, 10) < 12000;
+  });
   await edit(page, 'gallery-search', 'Fishmarket');
   await text(page, '.picture-caption', '1 works');
   await id(page, 'picture-cma-74228').click();
@@ -125,6 +136,10 @@ try {
   await text(page, '.status h2', 'Unavailable');
   await edit(page, 'set-weather', '51.52,-0.16');
   await text(page, '#integration-0', '12 °C');
+  await id(page, 'integration-0').click();
+  await text(page, '.data-list', '5–13 °C');
+  await shot(page, 'weather-forecast');
+  await page.keyboard.press('Escape');
   const now = new Date();
   const tomorrow = new Date(now.getTime() + 2 * 86400000).toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
   const calendar = page.waitForEvent('filechooser');
@@ -176,6 +191,8 @@ try {
   await id(page, 'rotate-preview').click();
   await id(page, 'viewer-audio').click();
   await text(page, '#viewer-audio', 'Mute');
+  await id(page, 'viewer-volume').click();
+  await text(page, '#viewer-volume', '30%');
   await id(page, 'viewer-pause').click();
   await text(page, '#viewer-pause', 'Resume rotation');
   await shot(page, 'ambient-controls');
@@ -195,7 +212,29 @@ try {
   await page.keyboard.press('Escape');
   await id(page, 'remove-photos').click();
   await text(page, '.status h2', 'Unavailable');
-  console.log('PASS Ambient rotation and audio controls, private local photo import, viewing and removal');
+  await id(page, 'nav-settings').click();
+  await id(page, 'settings-privacy').click();
+  await id(page, 'option-retainPhotos').click();
+  await text(page, '#option-retainPhotos', 'On');
+  await id(page, 'nav-memories').click();
+  await edit(page, 'name-album', 'Sample album');
+  const retained = page.waitForEvent('filechooser');
+  await id(page, 'import-photos').click();
+  await (await retained).setFiles([
+    resolve(root, 'app/assets/wallpapers/forest-thumb.jpg'),
+    resolve(root, 'app/assets/wallpapers/misty-thumb.jpg')
+  ]);
+  await text(page, '#integration-0', '2 photos');
+  await page.reload();
+  await id(page, 'nav-memories').click();
+  await text(page, '#integration-0', '2 photos');
+  await id(page, 'integration-0').click();
+  await id(page, 'memory-slideshow').click();
+  await text(page, '#viewer-pause', 'Pause rotation');
+  await page.keyboard.press('Escape');
+  await id(page, 'remove-photos').click();
+  await text(page, '.status h2', 'Unavailable');
+  console.log('PASS Ambient rotation and audio, private local photo import, opt-in persistence, slideshow and deletion');
 
   const {address, screen, companion} = await startBridge();
   const screenPage = await context.newPage();
@@ -218,6 +257,12 @@ try {
     await mobile.getByRole('button', {name: 'Stage preferences'}).waitFor();
     await id(mobile, 'layout').selectOption('compact');
     await id(mobile, 'contrast').check();
+    await mobile.getByText('Gallery and artwork', {exact: true}).click();
+    await id(mobile, 'museum').check();
+    await id(mobile, 'art-query').fill('Fishmarket');
+    await id(mobile, 'search-art').click();
+    await mobile.getByRole('button', {name: 'Fishmarket · The Cleveland Museum of Art', exact: true}).click();
+    await text(mobile, '#art-choice', 'Fishmarket');
     await mobile.getByRole('button', {name: 'Stage preferences'}).click();
     await text(mobile, '#result', 'Ready for review');
     await shot(mobile, 'companion-mobile');
@@ -225,8 +270,32 @@ try {
     await text(screenPage, '[role=dialog]', 'Apply companion preferences');
     await id(screenPage, 'confirm-dialog').click();
     assert.equal(await screenPage.locator('.layout-compact').count(), 1);
+    await id(screenPage, 'nav-gallery').click();
+    await id(screenPage, 'gallery-favourites').click();
+    await id(screenPage, 'picture-cma-74228').waitFor();
     await id(screenPage, 'nav-homeControl').click();
     await text(screenPage, '.status', 'no allowlisted');
+    await screenPage.route(address + '/api/stevie/home', route => route.fulfill({json: {
+      configured: true, entities: [{kind: 'light', name: 'Synthetic fixture lamp', state: 'off',
+        id: 'light.fixture_lamp', actions: ['on']}]
+    }}));
+    let commands = 0;
+    await screenPage.route(address + '/api/stevie/home-command', route => {
+      const body = route.request().postDataJSON();
+      assert.equal(body.entity, 'light.fixture_lamp');
+      assert.equal(body.confirmed, true);
+      commands += 1;
+      return route.fulfill({json: {confirmed: true}});
+    });
+    await id(screenPage, 'refresh-home').click();
+    await id(screenPage, 'integration-0').click();
+    await id(screenPage, 'control-light.fixture_lamp-on').click();
+    assert.equal(commands, 0);
+    await shot(screenPage, 'home-control-confirmation');
+    await id(screenPage, 'confirm-dialog').click();
+    await text(screenPage, '.notice', 'Home Assistant confirmed');
+    assert.equal(commands, 1);
+    await screenPage.keyboard.press('Escape');
     await id(screenPage, 'home-pair').click();
     await shot(screenPage, 'connect');
     await id(screenPage, 'bridge-disconnect').click();

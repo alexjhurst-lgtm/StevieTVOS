@@ -17,10 +17,19 @@
     memories: {title: 'Memories', description: 'Make room for photos you choose to share.', sections: [['Albums', 'Authorised photo collections'], ['On this day', 'Photos from your library']]},
     connect: {title: 'Connect', description: 'Companion setup and pairing status.', sections: [['Pairing', 'Authenticated companion connection'], ['Permissions', 'Access granted to paired companions']]}
   };
-  function list(items) {
+  function list(items, c) {
     var ul = node('ul', 'data-list');
     (items || []).forEach(function (item) {
-      append(ul, append(node('li'), node('strong', '', item.title), node('span', '', item.detail)));
+      var controls = (item.actions || []).map(function (action) {
+        return button('control-' + item.control + '-' + action, action, function () {
+          c.confirm('Change ' + item.title + '?', 'Send ' + action + ' to this Home Assistant device.', function () {
+            c.homeCommand(item.control, action);
+          });
+        });
+      });
+      append(ul, append(node('li'), node('strong', '', item.title), node('span', '', item.detail),
+        controls.length ? actions.apply(null, controls) : null));
+
     });
     return ul;
   }
@@ -38,12 +47,18 @@
       sectionName === 'Reminders' && c.prefs().reminders.length ? button('clear-reminders', 'Clear reminders', function () {
         c.confirm('Clear all reminders?', 'This removes the saved reminder text.', function () { c.save({reminders: []}); });
       }) : null,
+      c.bridge.paired() ? button('calendar-live', c.prefs().calendarFeeds ? 'Disconnect calendar feed' : 'Enable paired calendar feed', function () {
+        c.save({calendarFeeds: !c.prefs().calendarFeeds});
+      }) : null,
       button('refresh-today', 'Refresh', function () { c.loadProvider(id); }));
     if (id === 'sports') return actions(
       button('import-sports', 'Import sport schedule', function () { c.importFile('sports'); }),
       button('sport-team', c.prefs().sportTeam || 'Filter by team', function () {
         c.edit('Team name', c.prefs().sportTeam, 60, function (term) { c.save({sportTeam: term}); });
       }),
+      c.bridge.paired() ? button('sports-live', c.prefs().sportsLive ? 'Disable football feed' : 'Enable football feed', function () {
+        c.save({sportsLive: !c.prefs().sportsLive});
+      }) : null,
       button('sport-golf', c.prefs().showGolf ? 'Hide golf' : 'Show golf', function () {
         c.save({showGolf: !c.prefs().showGolf});
       }));
@@ -51,10 +66,14 @@
       button('home-pair', 'Connection settings', function () { c.go('connect', '0'); }));
     if (id === 'memories') return actions(button('import-photos', 'Import photos', function () { c.importFile('memories'); }),
       button('name-album', 'Name next album', function () { c.edit('Album name', '', 32, c.setMemoryAlbum); }),
-      sectionName === 'On this day' ? button('memory-date', c.memoryDate() || 'Choose file date', function () {
-        c.edit('Photo file date (YYYY-MM-DD)', c.memoryDate(), 10, c.setMemoryDate);
+      sectionName === 'On this day' ? button('memory-date', c.memoryDate() || 'Choose photo date', function () {
+        c.edit('Photo date (YYYY-MM-DD)', c.memoryDate(), 10, c.setMemoryDate);
       }) : null,
-      button('remove-photos', 'Clear local album', function () { c.disconnect(id); }));
+      c.albums().length ? button('select-album', c.selectedAlbum() ? 'Next album' : 'Choose album', c.nextAlbum) : null,
+      c.selectedAlbum() ? button('remove-album', 'Remove selected album', function () {
+        c.confirm('Remove this album?', 'This clears the chosen album from local storage.', c.removeAlbum);
+      }) : null,
+      button('remove-photos', 'Clear local albums', function () { c.disconnect(id); }));
     if (id === 'connect' && c.bridge.available()) return actions(
       c.bridge.paired() ? button('bridge-sync', 'Review companion preferences', c.sync) :
         button('bridge-pair', 'Enter screen pairing code', function () { c.edit('Eight-digit screen code', '', 8, c.pair); }),
@@ -71,17 +90,24 @@
       if (chosen) {
         var key = chosen[0];
         append(out, section(key, status(chosen[1], entries[key] || 'Waiting for an available provider.')));
-        append(out, list(data.rows && data.rows[key]));
+        append(out, list(data.rows && data.rows[key], c));
         var photos = data.photos && data.photos[key] || [];
         append(out, photos.length ? grid(photos.map(function (photo, index) {
           var image = node('img');
           image.alt = '';
           image.src = photo.thumbnail;
           return append(button('memory-photo-' + index, '', function () {
-            c.display({image: photo.image, title: c.prefs().redact ? 'Private photo' : photo.title});
+            c.display({image: photo.image, personal: true, title: c.prefs().redact ? 'Private photo' : photo.title});
           }, 'picture'), image,
-            node('strong', '', c.prefs().redact ? 'Photo ' + (index + 1) : photo.title));
+            node('strong', '', c.prefs().redact ? 'Photo ' + (index + 1) : photo.title),
+            node('span', 'picture-caption', photo.dateSource));
         })) : null);
+        if (photos.length > 1) append(out, actions(button('memory-slideshow', 'Play slideshow', function () {
+          var slides = photos.map(function (photo) {
+            return {image: photo.image, personal: true, title: c.prefs().redact ? 'Private photo' : photo.title};
+          });
+          c.display(slides[0], {slideshow: slides});
+        })));
         append(out, controls(c, id, key));
       }
       return append(out, actions(button('integration-back', 'Back', c.back)));

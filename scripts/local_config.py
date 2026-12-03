@@ -58,6 +58,15 @@ def local_path(value, root):
     return (path if path.is_absolute() else root / path).absolute()
 
 
+def validate_bridge_origin(value):
+    if not isinstance(value, str) or not re.fullmatch(
+            r'https://[A-Za-z0-9](?:[A-Za-z0-9.-]{0,125}[A-Za-z0-9])?(?::[0-9]{1,5})?', value):
+        raise ValueError('bridge_origin must be an exact HTTPS origin without a path or credentials.')
+    if ':' in value[8:] and not 1 <= int(value.rsplit(':', 1)[1]) <= 65535:
+        raise ValueError('bridge_origin port is out of range.')
+    return value
+
+
 def load_settings(root=ROOT):
     """Use the existing SDK profile; never edit certificates, profiles or SDK files."""
     path = root / '.local/signing.json'
@@ -67,7 +76,7 @@ def load_settings(root=ROOT):
             config = json.loads(path.read_text())
         except (ValueError, OSError):
             raise ValueError('Cannot read .local/signing.json as JSON.') from None
-    allowed = {'sdk_path', 'profile', 'password_file', 'package_id', 'app_id'}
+    allowed = {'sdk_path', 'profile', 'password_file', 'package_id', 'app_id', 'bridge_origin'}
     if not isinstance(config, dict) or set(config) - allowed:
         raise ValueError('Unknown signing setting. See signing.example.json; do not put passwords in JSON.')
     if path.exists() and 'profile' not in config:
@@ -84,7 +93,8 @@ def load_settings(root=ROOT):
     legacy_password = root / '.local/certificates/private/certificate-password.txt'
     # Only an absent config enables the original maintainer password-file default.
     password = config.get('password_file') if path.exists() else (str(legacy_password) if legacy_password.exists() else None)
-    return {'sdk_path': local_path(config.get('sdk_path', '.local/tizen-sdk'), root).resolve(),
+    bridge_origin = validate_bridge_origin(config['bridge_origin']) if 'bridge_origin' in config else None
+    return {'bridge_origin': bridge_origin, 'sdk_path': local_path(config.get('sdk_path', '.local/tizen-sdk'), root).resolve(),
             'profile': profile, 'identity': identity,
             'password_file': local_path(password, root) if password is not None else None}
 
