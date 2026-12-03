@@ -1,0 +1,13 @@
+.local/
+.env
+.env.*
+!.env.example
+*.p12
+*.pem
+*.key
+*.wgt
+*token*.txt
+node_modules/
+dist/
+__pycache__/
+.venv/
