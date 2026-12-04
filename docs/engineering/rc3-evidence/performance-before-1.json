@@ -1,0 +1,94 @@
+{
+  "browser": "156.0.8078.4",
+  "method": "Fresh context startup, then 81 D-pad route transitions and forced GC. Loopback public assets; external requests blocked.",
+  "cases": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "cpuThrottle": 1,
+      "readyMs": 259.9,
+      "routeMedianMs": 31,
+      "routeP95Ms": 32.8,
+      "measurements": 81,
+      "initial": {
+        "heapMiB": 1.9,
+        "nodes": 190
+      },
+      "after81Routes": {
+        "heapMiB": 2.1,
+        "nodes": 190
+      },
+      "catalogueReadyMs": 133.7,
+      "afterCatalogue": {
+        "heapMiB": 4.3,
+        "nodes": 323
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "cpuThrottle": 4,
+      "readyMs": 370.4,
+      "routeMedianMs": 27.5,
+      "routeP95Ms": 31.4,
+      "measurements": 81,
+      "initial": {
+        "heapMiB": 1.9,
+        "nodes": 190
+      },
+      "after81Routes": {
+        "heapMiB": 2.1,
+        "nodes": 190
+      },
+      "catalogueReadyMs": 280.1,
+      "afterCatalogue": {
+        "heapMiB": 4.3,
+        "nodes": 323
+      }
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "cpuThrottle": 1,
+      "readyMs": 195,
+      "routeMedianMs": 31.2,
+      "routeP95Ms": 43.2,
+      "measurements": 81,
+      "initial": {
+        "heapMiB": 1.9,
+        "nodes": 190
+      },
+      "after81Routes": {
+        "heapMiB": 2.1,
+        "nodes": 190
+      },
+      "catalogueReadyMs": 133.8,
+      "afterCatalogue": {
+        "heapMiB": 4.3,
+        "nodes": 323
+      }
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "cpuThrottle": 4,
+      "readyMs": 409.6,
+      "routeMedianMs": 35.2,
+      "routeP95Ms": 84,
+      "measurements": 81,
+      "initial": {
+        "heapMiB": 1.9,
+        "nodes": 190
+      },
+      "after81Routes": {
+        "heapMiB": 2.1,
+        "nodes": 190
+      },
+      "catalogueReadyMs": 390.6,
+      "afterCatalogue": {
+        "heapMiB": 4.3,
+        "nodes": 323
+      }
+    }
+  ]
+}

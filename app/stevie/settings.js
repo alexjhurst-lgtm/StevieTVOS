@@ -17,14 +17,17 @@
       ['inputs', 'Entertainment', 'Last input and startup intent'],
       ['gallery', 'Gallery settings', 'Museum opt-in, matte and image cache'],
       ['privacy', 'Privacy', 'Local storage and permissions'],
+      ['today', 'Today', 'Weather, calendar and reminders'],
+      ['sports', 'Sports', 'Navigation and team preference'],
       ['integrations', 'Integrations', 'Provider availability'],
       ['diagnostics', 'Diagnostics', 'Platform capabilities'],
       ['recovery', 'Recovery', 'Reset or open CleanFrame']
     ];
     var out = node('div', 'settings-stage');
-    if (!view) return append(out, head('Settings', 'Make the screen your own.'), grid(pages.map(function (page) {
+    if (!view) return append(out, head('Settings', ''), grid(pages.map(function (page) {
       return card('settings-' + page[0], page[1], page[2], function () { c.go('settings', page[0]); });
     }), 'setting-list'));
+    if (view === 'dock' || view.indexOf('input:') === 0) return Stevie.entertainment.configuration(c, view);
     var page = pages.filter(function (entry) { return entry[0] === view; })[0];
     if (!page) return out;
     append(out, head(page[1], page[2]));
@@ -44,9 +47,22 @@
       setting('contrast', 'High contrast', prefs.contrast ? 'On' : 'Off', !prefs.contrast)
     ], 'setting-list'));
     if (view === 'inputs') append(out, grid([
-      setting('resumeInput', 'Primary Home action', prefs.resumeInput ? 'Last successful HDMI input' : 'HDMI 1', !prefs.resumeInput),
+      setting('resumeInput', 'Primary Home action', prefs.resumeInput ? 'Last successful HDMI input' : Stevie.entertainment.inputName(prefs, 1), !prefs.resumeInput),
+      card('edit-dock', 'Home dock', 'Pin installed apps', function () { c.go('settings', 'dock'); }),
+      card('refresh-apps', 'Refresh installed apps', c.device.apps.status, function () { c.loadDevice('apps'); }),
+      card('refresh-inputs', 'Refresh HDMI inputs', c.device.sources.status, function () { c.loadDevice('sources'); }),
       setting('startup', 'HDMI 1 on startup', prefs.startup ? 'Requested · unsupported' : 'Off · preference only', !prefs.startup)
-    ], 'setting-list'), status('Startup support unavailable', 'The saved preference records your intent. It has no effect on Samsung startup settings.'));
+    ].concat(c.device.sources.data.map(function (source) {
+      return card('configure-source-' + source.number, Stevie.entertainment.inputName(prefs, source.number),
+        'HDMI ' + source.number, function () { c.go('settings', 'input:' + source.number); });
+    })), 'setting-list'), status('Startup support unavailable', 'The saved preference records your intent. It has no effect on Samsung startup settings.'));
+    if (view === 'today') append(out, Stevie.integrations.controls(c, 'today'));
+    if (view === 'sports') append(out, grid([
+      setting('sportsEnabled', 'Show Sports in navigation', prefs.sportsEnabled ? 'Enabled' : 'Hidden', !prefs.sportsEnabled),
+      card('sport-team', 'Favourite team', prefs.sportTeam || 'Choose a team to enable navigation', function () {
+        c.edit('Team name', prefs.sportTeam, 60, function (term) { c.save({sportTeam: term}); });
+      })
+    ], 'setting-list'), actions(button('sports-open', 'Open Sports', function () { c.go('sports'); })));
     if (view === 'gallery') append(out, grid([
       setting('museum', 'Museum artwork images', prefs.museum ? 'Enabled' : 'Off · loads National Gallery and Cleveland museum images', !prefs.museum),
       setting('artworkMode', 'Artwork presentation', prefs.artworkMode,

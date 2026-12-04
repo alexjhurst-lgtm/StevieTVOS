@@ -53,3 +53,7 @@ Development dependencies retain the licences in their npm packages. They are not
 - **National Gallery of Art.** Normalized object metadata is CC0. Images are eligible only when the primary image is individually marked for open access. The interface links to the artwork and credits the Gallery and artist. [Open data](https://github.com/NationalGalleryOfArt/opendata) · [Open access image policy](https://www.nga.gov/artworks/free-images-and-open-access)
 - **football-data.org.** The optional bridge retrieves owner-authorised data under the selected provider plan. Fixtures retain attribution and freshness. Credentials and cached provider data stay outside the widget and Git. [Provider plans](https://www.football-data.org/pricing)
 - **samsungtvws.** The optional owner-local Art API tool uses a separately installed MIT-licensed library and does not bundle it in the widget. [Upstream project](https://github.com/xchwarze/samsung-tv-ws-api)
+
+## RC3 entertainment presentation
+
+RC3 reuses the bundled streaming marks listed in the [icon source register](app/assets/icons/SOURCES.json) and its [additional sources](app/assets/icons/ADDITIONAL-SOURCES.json). Sky, BBC iPlayer and ITVX are identified by local monochrome typographic treatments, and the application does not imply affiliation or availability on a particular device. The monochrome navigation and input pictograms are original. The regraded Home crops derive from Cristina Gottardi’s already credited Sunlit ridges photograph. [Photo credit](app/assets/PHOTO-CREDIT.md)

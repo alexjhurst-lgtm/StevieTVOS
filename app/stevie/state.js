@@ -22,7 +22,8 @@
       startup: value.startup === true,
       lastInput: port(value.lastInput),
       resumeInput: value.resumeInput === true,
-      aliases: {},
+      aliases: {}, inputIcons: {},
+      sportsEnabled: value.sportsEnabled === true,
       inputPins: array(value.inputPins, /^\d{1,2}$/, 16),
       dock: array(value.dock, /^[a-z0-9_.-]{1,100}$/i, 8),
       dockConfigured: value.dockConfigured === true,
@@ -54,6 +55,10 @@
       result.rotation = {at: rotation.at, slot: rotation.slot.slice(0, 20), id: rotation.id.slice(0, 64),
         history: array(rotation.history, /^[a-z0-9-]{1,64}$/i, 24)};
     }
+    Object.keys(value.inputIcons || {}).forEach(function (id) {
+      var icon = value.inputIcons[id];
+      if (/^\d{1,2}$/.test(id) && ['hdmi', 'console', 'player'].indexOf(icon) >= 0) result.inputIcons[id] = icon;
+    });
     Object.keys(aliases).forEach(function (id) {
       if (/^\d{1,2}$/.test(id) && typeof aliases[id] === 'string') {
         var label = aliases[id].trim().slice(0, 24);

@@ -8,7 +8,7 @@ const folder = resolve(destination);
 const preview = await openPreview({publicFonts: true});
 const base = preview.baseURL + '/home/stevie.html';
 const routes = ['home', 'watch', 'gallery', 'today', 'sports', 'homeControl', 'ambient', 'memories', 'connect', 'settings'];
-const localDate = Date.parse('2026-12-03T16:22:00Z');
+const localDate = Date.parse('2026-12-04T15:00:00Z');
 const byId = (page, id) => page.locator('[id="' + id + '"]');
 
 async function capture(page, name) {
@@ -61,7 +61,7 @@ try {
         if (route.request().url().startsWith('https://api.open-meteo.com/')) {
           return route.fulfill({headers: {'Access-Control-Allow-Origin': '*'}, json: {
             current: {temperature_2m: 12, weather_code: 2},
-            daily: {time: ['2026-12-03', '2026-12-04'], temperature_2m_min: [7, 6],
+            daily: {time: ['2026-12-04', '2026-12-05'], temperature_2m_min: [7, 6],
               temperature_2m_max: [12, 14], weather_code: [2, 0]}
           }});
         }
@@ -70,14 +70,30 @@ try {
       const page = await context.newPage();
       await page.clock.setFixedTime(localDate);
       await page.goto(base);
-      await byId(page, 'app-demo.cinema').waitFor();
+      await page.locator('[id^="app-demo."]').first().waitFor();
+      const rc3 = await byId(page, 'all-apps').count() > 0;
       for (const name of routes) {
-        await byId(page, 'nav-' + name).click();
+        if (rc3 && name === 'sports') {
+          await byId(page, 'nav-settings').click();
+          await byId(page, 'settings-sports').click();
+          await byId(page, 'sports-open').click();
+        } else await byId(page, 'nav-' + name).click();
         if (name === 'gallery' || name === 'ambient') await byId(page, 'picture-misty').waitFor();
         if (name === 'watch') await byId(page, 'source-1').waitFor();
         if (name !== 'home') await page.keyboard.press('ArrowRight');
         await capture(page, width + '-' + name);
       }
+      if (rc3) {
+        await page.goto(base + '?demo=1');
+        await byId(page, 'app-demo.itvx').waitFor();
+        await capture(page, width + '-home-configured');
+        await byId(page, 'nav-watch').click();
+        await page.getByText('PlayStation 5', {exact: true}).waitFor();
+        await capture(page, width + '-watch-configured');
+        await byId(page, 'nav-today').click();
+        await page.locator('.forecast-strip').first().waitFor();
+        await capture(page, width + '-today-configured');
+      } else {
       await page.evaluate(() => localStorage.setItem('stevietvos.preferences', JSON.stringify({
         version: 3, data: {weatherLocation: '51.5,-0.2', reminders: ['Synthetic reminder'], redact: true}
       })));
@@ -86,6 +102,7 @@ try {
       await page.waitForFunction(() => document.querySelector('main').innerText.includes('12 °C'));
       await page.keyboard.press('ArrowRight');
       await capture(page, width + '-today-configured');
+      }
       await page.evaluate(() => {
         Object.defineProperty(navigator, 'onLine', {get: () => false, configurable: true});
         window.dispatchEvent(new Event('offline'));
@@ -99,6 +116,10 @@ try {
       await byId(page, 'retry-sources').waitFor();
       await page.keyboard.press('ArrowRight');
       await capture(page, width + '-watch-error');
+      await page.goto(preview.baseURL + '/home/companion.html');
+      await page.locator('h1').waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({path: join(folder, width + '-companion.jpg'), type: 'jpeg', quality: 83, animations: 'disabled'});
     } finally {
       await context.close();
     }

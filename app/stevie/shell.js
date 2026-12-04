@@ -28,8 +28,8 @@
   }
   providers.galleryFavourites = privateGallery('favourites', false);
   providers.galleryHistory = privateGallery('artHistory', true);
-  providers.today = {read: function () { return services.life.today(store.get(), c.online()); }};
-  providers.sports = {read: function () { return services.life.sports(store.get(), c.online()); }};
+  providers.today = {read: function () { return services.life.today(store.get(), c.online(), platform.configured); }};
+  providers.sports = {read: function () { return services.life.sports(store.get(), false); }};
   providers.memories = {read: function () { return services.life.memories(store.get(), memoryDate, selectedAlbum); }};
   providers.homeControl = {read: services.life.home};
   providers.connect = {read: services.connect};
@@ -107,8 +107,7 @@
       var navButton = R.button('nav-' + route[0], '', function (event) { select(route[0], event.detail === 0); });
       navButton.setAttribute('data-group', 'rail');
       navButton.setAttribute('aria-label', route[1]);
-      var glyph = R.node('span', 'glyph', route[2]);
-      glyph.setAttribute('aria-hidden', 'true');
+      var glyph = Stevie.icon(route[0], 'glyph symbol');
       nav.appendChild(R.append(navButton, glyph, R.node('span', 'nav-label', route[1])));
     });
     nav.appendChild(R.node('div', 'rail-footer nav-label', '↑ ↓ Browse · OK Select'));
@@ -134,6 +133,9 @@
     if (root.getAttribute('data-motion') !== prefs.motion) root.setAttribute('data-motion', prefs.motion);
     var className = 'shell route-' + current.id + ' layout-' + prefs.layout;
     if (shell.className !== className) shell.className = className;
+    var sportButton = document.getElementById('nav-sports');
+    var showSports = prefs.sportsEnabled && (prefs.sportTeam);
+    if (sportButton.hidden === Boolean(showSports)) sportButton.hidden = !showSports;
     var routeButton = document.getElementById('nav-' + current.id);
     if (selectedRoute !== routeButton) {
       if (selectedRoute) selectedRoute.removeAttribute('aria-current');
@@ -273,7 +275,7 @@
   }
   function dock() {
     var prefs = store.get(), apps = device.apps.data;
-    if (!prefs.dockConfigured) return apps.slice(0, 4);
+    if (!prefs.dockConfigured) return apps.slice(0, 8);
     return prefs.dock.map(function (id) {
       return apps.filter(function (app) { return app.appId === id; })[0];
     }).filter(Boolean);
@@ -673,6 +675,7 @@
       clock();
       runRotation();
       if (platform.mode === 'tizen' && !overlay && (current.id === 'watch' || current.id === 'home')) {
+        loadDevice('apps');
         loadDevice('sources');
       }
     } else if (audio) { stopAudio(); render(); }

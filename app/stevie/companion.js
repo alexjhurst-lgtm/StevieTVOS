@@ -62,7 +62,7 @@
       artworkMode: field('matte').checked ? 'matte' : field('artworkMode').value,
       crop: field('crop').value, rotationMode: field('rotationMode').value,
       museum: field('museum').checked, briefing: field('briefing').checked,
-      sportsLive: field('sportsLive').checked, calendarFeeds: field('calendarFeeds').checked
+      calendarFeeds: field('calendarFeeds').checked
     };
     if (field('dockConfigured').checked) {
       var dock = field('dock').value.split(/\s+/).filter(Boolean);

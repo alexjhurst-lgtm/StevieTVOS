@@ -5,8 +5,8 @@ import {openPreview} from './browser.mjs';
 
 const preview = await openPreview({publicFonts: true});
 const base = preview.baseURL + '/home/stevie.html';
-const routes = ['watch', 'gallery', 'today', 'sports', 'homeControl', 'ambient', 'memories', 'connect', 'settings', 'home'];
-const report = {browser: preview.browser.version(), method: 'Fresh context startup, then 80 D-pad route transitions and forced GC. Loopback public assets; external requests blocked.', cases: []};
+const routes = ['watch', 'gallery', 'today', 'homeControl', 'ambient', 'memories', 'connect', 'settings', 'home'];
+const report = {browser: preview.browser.version(), method: 'Fresh context startup, then 81 D-pad route transitions and forced GC. Loopback public assets; external requests blocked.', cases: []};
 
 function round(value) { return Math.round(value * 10) / 10; }
 function percentile(values, ratio) { return values.slice().sort((a, b) => a - b)[Math.ceil(values.length * ratio) - 1]; }
@@ -30,11 +30,11 @@ try {
       const start = performance.now();
       await page.goto(base);
       await page.locator('#home-hdmi:focus').waitFor();
-      await page.waitForFunction(() => document.getElementById('app-demo.cinema') !== null);
+      await page.waitForFunction(() => document.querySelector('[id^="app-demo."]') !== null);
       const readyMs = performance.now() - start;
       const first = await snapshot(client);
       const timings = [];
-      for (let repeat = 0; repeat < 8; repeat += 1) {
+      for (let repeat = 0; repeat < 9; repeat += 1) {
         for (const route of routes) {
           const elapsed = await page.evaluate(async route => {
             const start = performance.now();
@@ -61,7 +61,7 @@ try {
       assert.deepEqual(errors, []);
       report.cases.push({width, height: width * 9 / 16, cpuThrottle: rate, readyMs: round(readyMs),
         routeMedianMs: round(percentile(timings, .5)), routeP95Ms: round(percentile(timings, .95)),
-        measurements: timings.length, initial: first, after80Routes: last,
+        measurements: timings.length, initial: first, after81Routes: last,
         catalogueReadyMs: round(catalogueMs), afterCatalogue: catalogue});
       await context.close();
     }
