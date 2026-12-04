@@ -2,7 +2,7 @@
   'use strict';
   var S = window.Stevie = {};
   var key = 'stevietvos.preferences';
-  var version = 1;
+  var version = 2;
   function array(value, pattern, limit) {
     return Array.isArray(value) ? value.filter(function (item, index) {
       return typeof item === 'string' && pattern.test(item) && value.indexOf(item) === index;
@@ -26,8 +26,25 @@
       inputPins: array(value.inputPins, /^\d{1,2}$/, 16),
       dock: array(value.dock, /^[a-z0-9_.-]{1,100}$/i, 8),
       dockConfigured: value.dockConfigured === true,
-      favourites: array(value.favourites, /^[a-z0-9-]{1,64}$/i, 100)
+      favourites: array(value.favourites, /^[a-z0-9-]{1,64}$/i, 100),
+      museum: value.museum === true,
+      matte: value.matte === true,
+      cacheQuota: [8, 16, 32, 64].indexOf(value.cacheQuota) >= 0 ? value.cacheQuota : 16,
+      redact: value.redact !== false,
+      weatherLocation: typeof value.weatherLocation === 'string' && /^-?[\d.]+,-?[\d.]+$/.test(value.weatherLocation) ?
+        value.weatherLocation.slice(0, 24) : '',
+      sportTeam: typeof value.sportTeam === 'string' ? value.sportTeam.trim().slice(0, 60) : '',
+      showGolf: value.showGolf !== false,
+      reminders: array(value.reminders, /^[^\x00-\x1f]{1,80}$/, 16),
+      artHistory: array(value.artHistory, /^[a-z0-9-]{1,64}$/i, 40),
+      rotation: null
     };
+    var rotation = value.rotation;
+    if (rotation && typeof rotation.at === 'number' && isFinite(rotation.at) &&
+      typeof rotation.slot === 'string' && typeof rotation.id === 'string') {
+      result.rotation = {at: rotation.at, slot: rotation.slot.slice(0, 20), id: rotation.id.slice(0, 64),
+        history: array(rotation.history, /^[a-z0-9-]{1,64}$/i, 24)};
+    }
     Object.keys(aliases).forEach(function (id) {
       if (/^\d{1,2}$/.test(id) && typeof aliases[id] === 'string') {
         var label = aliases[id].trim().slice(0, 24);
@@ -45,7 +62,7 @@
         if (saved && typeof saved.version === 'number' && saved.version > version) {
           readOnly = true;
           problem = 'Preferences use a newer version. Reset to save changes on this version.';
-        } else if (saved && saved.version === 1) {
+        } else if (saved && (saved.version === 1 || saved.version === 2)) {
           data = normalise(saved.data);
         } else if (saved && (saved.version === 0 || !Object.prototype.hasOwnProperty.call(saved, 'version'))) {
           var old = saved.version === 0 ? saved.data || {} : saved;

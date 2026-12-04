@@ -1,0 +1,39 @@
+@font-face {
+  font-family: Geist;
+  src: url('../assets/fonts/geist/Geist-Variable.ttf');
+  font-display: swap;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background: #101912;
+  color: #f6f0e2;
+  font: 16px/1.5 Geist, sans-serif;
+  margin: 0;
+}
+
+main {
+  max-width: 38rem;
+  padding: 2rem clamp(1rem, 6vw, 3rem);
+  margin: auto;
+}
+
+a { color: #dbe8b4; }
+h1 { line-height: 1.15; }
+form:not([hidden]) { display: grid; }
+form > * { margin: .35rem 0; }
+
+input, select, button {
+  font: inherit;
+  padding: .5rem;
+  border-radius: .35rem;
+  border: 1px solid #97a98d;
+  color: #f6f0e2;
+  background: #25372a;
+}
+
+button:focus, input:focus, select:focus, a:focus {
+  outline: 3px solid #f2e8b5;
+  outline-offset: 3px;
+}

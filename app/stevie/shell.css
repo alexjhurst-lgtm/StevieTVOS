@@ -383,7 +383,7 @@ small,.muted {
 .viewer img {
   height: 100%;
   width: 100%;
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .viewer button {
@@ -449,4 +449,49 @@ small,.muted {
   [data-motion="system"] button {
     transition: background-color 120ms ease,border-color 120ms ease;
   }
+}
+
+.viewer-actions {
+  position: absolute;
+  left: 1.5rem;
+  bottom: 1.15rem;
+  display: flex;
+}
+
+.viewer .viewer-actions button {
+  position: static;
+  margin-right: .4rem;
+}
+
+.viewer-matte {
+  background: #e2d6bd;
+}
+
+.viewer-matte img {
+  object-fit: contain;
+  width: 88%;
+  height: 81%;
+}
+
+.data-list {
+  margin: .65rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.data-list li {
+  border-bottom: 1px solid var(--rule);
+  padding: .38rem 0;
+}
+
+.data-list span {
+  display: block;
+  margin-top: .17rem;
+  color: var(--muted);
+  font-size: .72rem;
+}
+
+.picture-caption {
+  font-size: .7rem;
+  margin: .45rem .6rem;
 }

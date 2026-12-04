@@ -13,7 +13,7 @@
       var attribution = credits[item.id] || [];
       return {
         id: item.id, title: item.name, image: item.src, thumbnail: item.thumb,
-        collection: 'Bundled photography', rights: 'Unsplash License',
+        tone: item.tone, collection: 'Bundled photography', rights: 'Unsplash License',
         credit: attribution[0] || '', source: attribution[1] || ''
       };
     });

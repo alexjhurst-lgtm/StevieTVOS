@@ -17,19 +17,79 @@
     memories: {title: 'Memories', description: 'Make room for photos you choose to share.', sections: [['Albums', 'Authorised photo collections'], ['On this day', 'Photos from your library']]},
     connect: {title: 'Connect', description: 'Companion setup and pairing status.', sections: [['Pairing', 'Authenticated companion connection'], ['Permissions', 'Access granted to paired companions']]}
   };
+  function list(items) {
+    var ul = node('ul', 'data-list');
+    (items || []).forEach(function (item) {
+      append(ul, append(node('li'), node('strong', '', item.title), node('span', '', item.detail)));
+    });
+    return ul;
+  }
+  function controls(c, id, sectionName) {
+    if (id === 'today') return actions(
+      !sectionName || sectionName === 'Weather' ? button('set-weather', 'Set approximate weather location', function () {
+        c.edit('Approximate latitude, longitude', c.prefs().weatherLocation, 24, c.setWeather);
+      }) : null,
+      !sectionName || sectionName === 'Calendar' ? button('import-calendar', 'Import calendar', function () { c.importFile('today'); }) : null,
+      !sectionName || sectionName === 'Reminders' ? button('add-reminder', 'Add reminder', function () {
+        c.edit('Reminder', '', 80, function (value) {
+          if (value.trim()) c.save({reminders: c.prefs().reminders.concat(value.trim())});
+        });
+      }) : null,
+      sectionName === 'Reminders' && c.prefs().reminders.length ? button('clear-reminders', 'Clear reminders', function () {
+        c.confirm('Clear all reminders?', 'This removes the saved reminder text.', function () { c.save({reminders: []}); });
+      }) : null,
+      button('refresh-today', 'Refresh', function () { c.loadProvider(id); }));
+    if (id === 'sports') return actions(
+      button('import-sports', 'Import sport schedule', function () { c.importFile('sports'); }),
+      button('sport-team', c.prefs().sportTeam || 'Filter by team', function () {
+        c.edit('Team name', c.prefs().sportTeam, 60, function (term) { c.save({sportTeam: term}); });
+      }),
+      button('sport-golf', c.prefs().showGolf ? 'Hide golf' : 'Show golf', function () {
+        c.save({showGolf: !c.prefs().showGolf});
+      }));
+    if (id === 'homeControl') return actions(button('refresh-home', 'Refresh discovery', function () { c.loadProvider(id); }),
+      button('home-pair', 'Connection settings', function () { c.go('connect', '0'); }));
+    if (id === 'memories') return actions(button('import-photos', 'Import photos', function () { c.importFile('memories'); }),
+      button('name-album', 'Name next album', function () { c.edit('Album name', '', 32, c.setMemoryAlbum); }),
+      sectionName === 'On this day' ? button('memory-date', c.memoryDate() || 'Choose file date', function () {
+        c.edit('Photo file date (YYYY-MM-DD)', c.memoryDate(), 10, c.setMemoryDate);
+      }) : null,
+      button('remove-photos', 'Clear local album', function () { c.disconnect(id); }));
+    if (id === 'connect' && c.bridge.available()) return actions(
+      c.bridge.paired() ? button('bridge-sync', 'Review companion preferences', c.sync) :
+        button('bridge-pair', 'Enter screen pairing code', function () { c.edit('Eight-digit screen code', '', 8, c.pair); }),
+      c.bridge.paired() ? button('bridge-disconnect', 'Disconnect bridge', function () { c.disconnect(id); }) : null);
+    return null;
+  }
   function integration(c, id, view) {
     var definition = connected[id], response = c.feed(id);
-    var entries = response.data && response.data.sections || {};
+    var data = response.data || {};
+    var entries = data.sections || {};
     var out = append(node('div'), head(definition.title, definition.description), Stevie.gallery.providerState(c, id, response));
     if (view) {
       var chosen = definition.sections[Number(view)];
-      if (chosen) append(out, section(chosen[0], status(chosen[1], entries[chosen[0]] || 'Waiting for an available provider.')));
+      if (chosen) {
+        var key = chosen[0];
+        append(out, section(key, status(chosen[1], entries[key] || 'Waiting for an available provider.')));
+        append(out, list(data.rows && data.rows[key]));
+        var photos = data.photos && data.photos[key] || [];
+        append(out, photos.length ? grid(photos.map(function (photo, index) {
+          var image = node('img');
+          image.alt = '';
+          image.src = photo.thumbnail;
+          return append(button('memory-photo-' + index, '', function () {
+            c.display({image: photo.image, title: c.prefs().redact ? 'Private photo' : photo.title});
+          }, 'picture'), image,
+            node('strong', '', c.prefs().redact ? 'Photo ' + (index + 1) : photo.title));
+        })) : null);
+        append(out, controls(c, id, key));
+      }
       return append(out, actions(button('integration-back', 'Back', c.back)));
     }
     return append(out, grid(definition.sections.map(function (entry, index) {
       return card('integration-' + index, entry[0], entries[entry[0]] || entry[1],
         function () { c.go(id, String(index)); });
-    })), actions(button('integration-settings', 'Integration settings', function () { c.go('settings', 'integrations'); })));
+    })), controls(c, id), actions(button('integration-settings', 'Integration settings', function () { c.go('settings', 'integrations'); })));
   }
   Stevie.integrations = {render: integration, definitions: connected};
 }());

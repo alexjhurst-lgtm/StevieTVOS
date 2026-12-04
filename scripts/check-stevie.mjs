@@ -172,7 +172,7 @@ try {
     for (const id of ['today', 'sports', 'homeControl', 'memories', 'connect']) {
       await click(page, 'nav-' + id);
       await click(page, 'integration-0');
-      await text(page, 'main', 'Waiting for an available provider');
+      await text(page, ".status h2", "Unavailable");
       await press(page, 'Escape');
       await focus(page, 'integration-0');
     }

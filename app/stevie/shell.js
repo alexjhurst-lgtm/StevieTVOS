@@ -5,7 +5,34 @@
   var platform = Stevie.platform.create(window, FrameDevice);
   var store = Stevie.state.create(function () { return localStorage; });
   var providers = Stevie.providers.create(window.CleanFrameWallpapers || [], window.StevieArtworkCredits);
-  providers.galleryFavourites = providers.gallery;
+  var services = Stevie.services.create();
+  var museumView = false, category = '', pages = [''], museumIndex = 0;
+  var memoryDate = '', memoryAlbum = '';
+  var nativeArt = Stevie.connectedCore.art(null, function () { return 'unknown'; }, Date.now);
+  providers.museum = services.museum;
+  function privateGallery(key, chronological) {
+    return {read: function () {
+      var prefs = store.get(), ids = prefs[key];
+      return providers.gallery.read({limit: 24}).then(function (local) {
+        var museum = prefs.museum && ids.some(function (id) { return id.indexOf('cma-') === 0; });
+        var remote = museum ? services.museum.read({ids: ids, limit: 100}) : Promise.resolve({data: {items: []}});
+        return remote.then(function (response) {
+          local.data.items = local.data.items.concat(response.data.items).filter(function (item) {
+            return ids.indexOf(item.id) >= 0;
+          });
+          if (chronological) local.data.items.sort(function (a, b) { return ids.indexOf(a.id) - ids.indexOf(b.id); });
+          return local;
+        });
+      });
+    }};
+  }
+  providers.galleryFavourites = privateGallery('favourites', false);
+  providers.galleryHistory = privateGallery('artHistory', true);
+  providers.today = {read: function () { return services.life.today(store.get(), c.online()); }};
+  providers.sports = {read: function () { return services.life.sports(store.get()); }};
+  providers.memories = {read: function () { return services.life.memories(store.get(), memoryDate); }};
+  providers.homeControl = {read: services.life.home};
+  providers.connect = {read: services.connect};
   var feeds = {}, feedTokens = {}, deviceTokens = {};
   var device = {apps: {status: 'loading', data: []}, sources: {status: 'loading', data: []}};
   var current = {id: 'home', view: '', focus: '', scroll: 0};
@@ -16,7 +43,25 @@
     platform: platform, device: device, prefs: store.get, go: go, back: back,
     save: save, note: note, dock: dock, launch: launch, input: input,
     loadDevice: loadDevice, loadProvider: loadProvider, feed: feed, search: search,
-    searchGallery: searchGallery, favouritesView: function () { return current.view === 'favourites'; }, edit: edit, display: display, reset: reset, rollback: rollback,
+    searchGallery: searchGallery, edit: edit, display: display, reset: reset, rollback: rollback,
+    museum: function () { return museumView; },
+    category: function () { return category; },
+    museumPage: function () { return museumIndex; },
+    chooseMuseum: chooseMuseum, changeCategory: changeCategory, movePage: movePage,
+    attach: function (image, artwork, full) { services.attach(image, artwork, full, c.online()); },
+    importFile: importFile, disconnect: disconnect, setWeather: setWeather,
+    memoryDate: function () { return memoryDate; },
+    setMemoryDate: function (date) {
+      if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) { note('Use YYYY-MM-DD.'); return; }
+      memoryDate = date;
+      loadProvider('memories');
+    },
+    setMemoryAlbum: function (album) { memoryAlbum = album.trim(); note('Album name will be used for the next import.'); },
+    clearCaches: clearCaches, bridge: services.bridge, pair: pair, sync: sync,
+    confirm: function (title, description, apply) {
+      show({type: 'confirm', title: title, description: description, apply: apply, confirm: 'Confirm'});
+    },
+    nativeArt: nativeArt.capability, imageBytes: services.images.size,
     online: function () { return window.navigator.onLine !== false; }
   };
   function activeId() { return document.activeElement && document.activeElement.id || ''; }
@@ -85,7 +130,19 @@
     if (banner) banner.textContent = notice;
   }
   function save(changes) {
-    note(store.update(changes) ? 'Preferences saved.' : store.problem());
+    if (!store.update(changes)) { note(store.problem()); return; }
+    note('Preferences saved.');
+    services.images.resize(store.get().cacheQuota * 1048576);
+    if ('museum' in changes) {
+      delete feeds.galleryFavourites;
+      delete feeds.galleryHistory;
+      if (!changes.museum) { museumView = false; services.images.clear(); }
+    }
+    if (changes.weatherLocation === '') services.life.disconnect('today');
+    if ('favourites' in changes) delete feeds.galleryFavourites;
+    if ('redact' in changes || 'weatherLocation' in changes || 'reminders' in changes) loadProvider('today');
+    if ('redact' in changes) loadProvider('memories');
+    if ('sportTeam' in changes || 'showGolf' in changes) loadProvider('sports');
     render();
   }
   function remember() {
@@ -195,10 +252,13 @@
   }
   function prepare(id) {
     if (id === 'gallery' && current.view === 'favourites' && !feeds.galleryFavourites) loadProvider('galleryFavourites');
+    if (id === 'gallery' && current.view === 'history') loadProvider('galleryHistory');
+    if (id === 'gallery' && museumView && !feeds.museum) loadProvider('museum');
+    if (['today', 'homeControl', 'connect'].indexOf(id) >= 0 && feeds[id]) loadProvider(id);
     if (providers[id] && !feeds[id]) loadProvider(id);
     if (id === 'settings') {
       Object.keys(providers).forEach(function (name) {
-        if (name !== 'gallery' && name !== 'galleryFavourites' && name !== 'ambient' && !feeds[name]) loadProvider(name);
+        if (name !== 'gallery' && name !== 'galleryFavourites' && name !== 'galleryHistory' && name !== 'ambient' && name !== 'museum' && !feeds[name]) loadProvider(name);
       });
     }
   }
@@ -206,12 +266,14 @@
     return feeds[id] || {status: 'loading', data: null, message: 'Checking provider availability…'};
   }
   function loadProvider(id) {
-    var route = id === 'galleryFavourites' ? 'gallery' : id;
+    var route = id === 'galleryFavourites' || id === 'galleryHistory' || id === 'museum' ? 'gallery' : id;
     var token = (feedTokens[id] || 0) + 1;
     feedTokens[id] = token;
     feeds[id] = {status: 'loading', data: null, message: 'Checking provider availability…'};
     if (!overlay && (current.id === route || current.id === 'settings')) render();
-    Stevie.providers.read(providers[id], {search: id === 'gallery' ? search : '', cursor: null, limit: 24}, c.online()).then(function (result) {
+    var query = id === 'museum' ? {search: search, cursor: pages[museumIndex], category: category, limit: 12} :
+      {search: id === 'gallery' ? search : '', cursor: null, limit: 24};
+    Stevie.providers.read(providers[id], query, c.online()).then(function (result) {
       if (feedTokens[id] !== token) return;
       feeds[id] = result;
       if (!overlay && (current.id === route || current.id === 'settings')) render();
@@ -220,7 +282,97 @@
   function searchGallery(value) {
     search = value.trim();
     c.search = search;
-    loadProvider('gallery');
+    pages = [''];
+    museumIndex = 0;
+    loadProvider(museumView ? 'museum' : 'gallery');
+  }
+  function chooseMuseum() {
+    museumView = !museumView;
+    searchGallery('');
+  }
+  function changeCategory() {
+    var options = [''].concat(Stevie.catalogue.categories);
+    category = options[(options.indexOf(category) + 1) % options.length];
+    searchGallery(search);
+  }
+  function movePage(direction) {
+    var result = feed('museum');
+    if (direction < 0 && museumIndex > 0) museumIndex -= 1;
+    else if (direction > 0 && result.data && result.data.nextCursor) {
+      museumIndex += 1;
+      pages[museumIndex] = result.data.nextCursor;
+    } else return;
+    var main = root.querySelector('main');
+    if (main) main.scrollTop = 0;
+    loadProvider('museum');
+  }
+  function setWeather(value) {
+    var point = Stevie.lifestyle.coords(value);
+    if (!point) { note('Enter latitude and longitude separated by a comma.'); return; }
+    save({weatherLocation: point.lat + ',' + point.lon});
+  }
+  function importFile(kind) {
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = kind === 'memories' ? 'image/jpeg,image/png,image/webp' : kind === 'today' ? '.ics,text/calendar' : '.json,application/json';
+    input.multiple = kind === 'memories';
+    input.addEventListener('change', function () {
+      if (!input.files || !input.files.length) return;
+      function imported(count) { note(count + ' items imported for this session.'); loadProvider(kind); }
+      function failed(error) { note(error.message || 'The selected file could not be imported.'); }
+      if (kind === 'memories') {
+        try { imported(services.life.photos(input.files, memoryAlbum)); } catch (error) { failed(error); }
+        return;
+      }
+      if (input.files[0].size > 512 * 1024) { note('Select an export under 512 KiB.'); return; }
+      var reader = new window.FileReader();
+      reader.onload = function () {
+        try { imported(services.life[kind === 'today' ? 'calendar' : 'fixtures'](reader.result)); }
+        catch (error) { failed(error); }
+      };
+      reader.onerror = function () { note('The selected file could not be read.'); };
+      reader.readAsText(input.files[0]);
+    });
+    input.style.display = 'none';
+    input.id = 'import-picker';
+    var previous = document.getElementById('import-picker');
+    if (previous) previous.parentNode.removeChild(previous);
+    document.body.appendChild(input);
+    try { input.click(); } catch (error) { note('Local file selection is unavailable on this platform.'); }
+  }
+  function disconnect(id) {
+    if (id === 'connect') { services.bridge.disconnect(); services.images.clear(); loadProvider('homeControl'); }
+    else services.life.disconnect(id);
+    if (id === 'today') save({weatherLocation: ''});
+    loadProvider(id);
+  }
+  function clearCaches() {
+    services.images.clear();
+    services.life.clear();
+    note('Image and forecast caches cleared.');
+    render();
+  }
+  function pair(code) {
+    services.bridge.pair(code.trim()).then(function () {
+      note('Paired for this session.');
+      loadProvider('connect');
+      loadProvider('homeControl');
+    }).catch(function () { note('Pairing failed. Start the optional bridge and use an unused screen code.'); });
+  }
+  function sync() {
+    services.bridge.read('preferences').then(function (payload) {
+      if (!payload || !payload.preferences || !Object.keys(payload.preferences).length) {
+        note('There are no companion changes to apply.');
+        return;
+      }
+      var changes = {};
+      ['layout', 'motion', 'clock', 'contrast', 'matte'].forEach(function (key) {
+        if (Object.prototype.hasOwnProperty.call(payload.preferences, key)) changes[key] = payload.preferences[key];
+      });
+      show({type: 'confirm', title: 'Apply companion preferences?',
+        description: 'The companion can change only display and accessibility settings.', confirm: 'Apply',
+        apply: function () { save(changes); }});
+    }).catch(function () { note('Companion preferences are unavailable. Pair again if the session has expired.'); });
   }
   function show(details) {
     details.returnTo = activeId();
@@ -230,15 +382,58 @@
   function closeOverlay() {
     var focus = overlay.returnTo;
     overlay = null;
+    stopAudio();
     render(focus);
   }
   function edit(title, value, limit, apply) {
     show({type: 'keyboard', title: title, value: value, limit: limit, apply: apply});
   }
-  function display(item) { show({type: 'viewer', item: item}); }
+  var audio;
+  function stopAudio() { if (audio) { audio.pause(); audio = null; } }
+  function toggleAudio() {
+    if (audio) { stopAudio(); render('viewer-audio'); return; }
+    var player = new window.Audio('assets/ambient/forest-air.wav');
+    audio = player;
+    player.loop = true;
+    player.volume = 0.2;
+    var playing = player.play();
+    if (playing && playing.catch) playing.catch(function () {
+      if (audio === player) { stopAudio(); if (overlay) render('viewer-audio'); }
+    });
+    render('viewer-audio');
+  }
+  function display(item, options) {
+    options = options || {};
+    show({type: 'viewer', item: item, ambient: options.ambient, rotation: options.rotation || null,
+      paused: false});
+    if (options.track && item.id) {
+      var history = store.get().artHistory.filter(function (id) { return id !== item.id; });
+      store.update({artHistory: [item.id].concat(history).slice(0, 40)});
+      if (current.view.indexOf('history:') !== 0) delete feeds.galleryHistory;
+    }
+    if (options.rotation) {
+      var existing = store.get().rotation;
+      store.update({rotation: {at: Date.now(), slot: Stevie.connectedCore.slot(Date.now()), id: item.id,
+        history: [item.id].concat(existing ? existing.history : []).slice(0, 24)}});
+    }
+  }
+  function runRotation() {
+    if (!overlay || !overlay.rotation || overlay.paused || document.hidden || !document.hasFocus()) return;
+    var selection = Stevie.connectedCore.rotation(Date.now(), store.get().rotation, overlay.rotation, true);
+    if (!selection) return;
+    overlay.item = selection.item;
+    store.update({rotation: selection.state});
+    render();
+  }
   function reset() {
     show({type: 'confirm', title: 'Reset preferences?', description: 'This clears the StevieTVOS dock, favourites, aliases and settings.',
       confirm: 'Reset', apply: function () {
+        disconnect('today');
+        disconnect('sports');
+        disconnect('memories');
+        disconnect('connect');
+        clearCaches();
+        museumView = false;
         searchGallery('');
         note(store.reset() ? 'Preferences reset.' : store.problem());
         render();
@@ -258,9 +453,16 @@
       dialog.setAttribute('aria-label', overlay.item.title);
       var image = R.node('img');
       image.alt = overlay.item.title;
-      image.src = overlay.item.image;
+      c.attach(image, overlay.item, true);
+      if (store.get().matte) dialog.classList.add('viewer-matte');
       image.addEventListener('error', function () { image.alt = 'This image could not be loaded.'; });
-      return R.append(dialog, image, R.button('viewer-close', 'Back to details', closeOverlay, '', true));
+      return R.append(dialog, image, R.append(R.node('div', 'viewer-actions'),
+        R.button('viewer-close', 'Back to details', closeOverlay, '', true),
+        overlay.ambient ? R.button('viewer-audio', audio ? 'Mute' : 'Play ambient audio', toggleAudio) : null,
+        overlay.rotation ? R.button('viewer-pause', overlay.paused ? 'Resume rotation' : 'Pause rotation', function () {
+          overlay.paused = !overlay.paused;
+          render('viewer-pause');
+        }) : null));
     }
     dialog.setAttribute('aria-label', overlay.title);
     var panel = R.append(R.node('div', 'dialog-panel'), R.node('h2', '', overlay.title));
@@ -281,7 +483,7 @@
     }
     overlay.update = update;
     var keys = R.node('div', 'keys');
-    'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('').forEach(function (letter, index) {
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-.,'.split('').forEach(function (letter, index) {
       keys.appendChild(R.button('key-' + letter, letter, function () { update(overlay.value + letter); }, '', index === 0));
     });
     return R.append(dialog, R.append(panel, output, keys, R.actions(
@@ -314,7 +516,7 @@
       elements[(index + (event.shiftKey ? -1 : 1) + elements.length) % elements.length].focus();
     } else if (overlay && overlay.type === 'keyboard') {
       if (event.key === 'Backspace') { event.preventDefault(); overlay.update(overlay.value.slice(0, -1)); }
-      else if (event.key && /^[a-z0-9 -]$/i.test(event.key) && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      else if (event.key && /^[a-z0-9 .,\-]$/i.test(event.key) && !event.altKey && !event.ctrlKey && !event.metaKey) {
         event.preventDefault();
         overlay.update(overlay.value + event.key);
       }
@@ -322,16 +524,18 @@
   });
   function connectivityChanged() {
     Object.keys(feeds).forEach(function (id) {
-      if (providers[id].network) loadProvider(id);
+      if (providers[id].network || id === 'today' || id === 'homeControl') loadProvider(id);
     });
     if (!overlay) render();
   }
   window.addEventListener('online', connectivityChanged);
   window.addEventListener('offline', connectivityChanged);
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) clock();
+    if (!document.hidden) { clock(); runRotation(); }
+    else if (audio) { stopAudio(); render(); }
   });
-  function tick() { clock(); setTimeout(tick, 15000); }
+  function tick() { clock(); runRotation(); setTimeout(tick, 15000); }
+  services.images.resize(store.get().cacheQuota * 1048576);
   render('home-hdmi');
   tick();
   loadDevice('apps');

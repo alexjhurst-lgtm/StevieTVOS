@@ -1,0 +1,165 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {test} from 'node:test';
+
+const win = {Intl, URL};
+const context = vm.createContext({window: win, Stevie: {}, Promise, setTimeout, clearTimeout, Date});
+for (const module of ['connected-core', 'image-cache', 'catalogue', 'lifestyle']) {
+  const code = fs.readFileSync(new URL('../app/stevie/' + module + '.js', import.meta.url), 'utf8');
+  vm.runInContext(code, context);
+}
+const {connectedCore: core, catalogue, lifestyle, imageCache} = context.Stevie;
+const artRecords = [
+  [11, '1.1', 'The Fields', 'Test Artist', '1890', 'Paintings', 1],
+  [12, '1.2', 'Evening', '', '1880', 'Prints', 0],
+  [13, '1.3', 'Fields by the lake', '', '', 'Prints', 1]
+];
+
+test('catalogue paginates, filters, credits and generates trusted high-resolution and web URLs', () => {
+  const page = catalogue.search(artRecords, {search: 'fields', limit: 1});
+  assert.equal(page.total, 2);
+  assert.equal(page.nextCursor, '1');
+  assert.equal(page.items[0].rights, 'CC0 1.0');
+  assert.match(page.items[0].image, /1\.1_print\.jpg$/);
+  assert.equal(catalogue.search(artRecords, {cursor: page.nextCursor, search: 'fields', limit: 1}).items[0].id, 'cma-13');
+  const filtered = catalogue.search(artRecords, {category: 'Prints', ids: ['cma-12']});
+  assert.equal(filtered.items[0].image, filtered.items[0].thumbnail);
+  const shipped = vm.runInNewContext(fs.readFileSync(new URL('../app/assets/collections/cleveland.js', import.meta.url), 'utf8') + ';window.StevieCleveland', {window: {}});
+  assert.equal(shipped.length, 12000);
+  assert.equal(new Set(shipped.map(row => row[0])).size, shipped.length);
+  assert.equal(new Set(shipped.map(row => row[1])).size, shipped.length);
+});
+
+test('LRU tracks bytes, access order, eviction and shrink', () => {
+  const released = [];
+  const cache = core.lru(10, item => released.push(item));
+  assert.equal(cache.put('a', 'A', 4), true);
+  assert.equal(cache.put('b', 'B', 4), true);
+  assert.equal(cache.get('a'), 'A');
+  assert.equal(cache.put('c', 'C', 4), true);
+  assert.equal(cache.get('b'), null);
+  assert.equal(cache.put('d', 'D', 11), false);
+  cache.resize(4);
+  assert.equal(cache.get('c'), 'C');
+  assert.equal(cache.size(), 4);
+  cache.clear();
+  assert.deepEqual(released, ['B', 'A', 'C']);
+});
+
+test('image cache deduplicates concurrent downloads and rejects oversized or invalid content', async () => {
+  let loads = 0;
+  const cache = imageCache.create(async url => {
+    loads += 1;
+    return {size: url === 'huge' ? 100000000 : 123, type: url === 'invalid' ? 'text/html' : 'image/jpeg'};
+  });
+  const a = cache.read('a');
+  assert.equal(cache.read('a'), a);
+  await a;
+  assert.equal(cache.size(), 123);
+  await cache.read('a');
+  assert.equal(loads, 1);
+  await assert.rejects(cache.read('huge'), /quota/);
+  await assert.rejects(cache.read('invalid'), /quota/);
+  cache.clear();
+  assert.equal(cache.size(), 0);
+});
+
+test('rotation respects elapsed time, DST, a restored selection and foreground only', () => {
+  const previousTZ = process.env.TZ;
+  process.env.TZ = 'America/New_York';
+  try {
+    const items = [{id: 'forest', tone: 'dark'}, {id: 'peaks', tone: 'light'}, {id: 'sea', tone: 'light'}];
+    const firstTime = Date.parse('2026-11-01T01:10:00-04:00');
+    const first = core.rotation(firstTime, null, items, true);
+    assert.equal(first.item.id, 'forest');
+    const restored = JSON.parse(JSON.stringify(first.state));
+    assert.equal(core.rotation(Date.parse('2026-11-01T01:10:00-05:00'), restored, items, true), null);
+    assert.equal(core.rotation(Date.parse('2026-11-01T08:00:00-05:00'), restored, items, false), null);
+    assert.equal(core.rotation(Date.parse('2026-11-01T08:00:00-05:00'), restored, items, true).item.id, 'peaks');
+    assert.equal(core.rotation(firstTime + 40 * 86400000, restored, items, true).state.history.length, 1);
+    const spring = core.rotation(Date.parse('2026-03-08T00:00:00-05:00'), null, items, true);
+    assert.ok(core.rotation(Date.parse('2026-03-08T04:00:00-04:00'), spring.state, items, true));
+    const ordinary = core.rotation(Date.parse('2026-12-01T00:55:00-05:00'), null, items, true);
+    assert.equal(core.rotation(Date.parse('2026-12-01T04:00:00-05:00'), ordinary.state, items, true), null);
+    assert.equal(core.rotation(Date.parse('2026-03-08T01:56:00-05:00'), restored, items, true).state.history.length, 1);
+  } finally {
+    if (previousTZ === undefined) delete process.env.TZ;
+    else process.env.TZ = previousTZ;
+  }
+});
+
+test('native Art Mode separates upload, select and verification and never calls while viewing', async () => {
+  let viewing = 'watching';
+  let selected = null;
+  let uploads = 0;
+  const transport = {
+    upload: (_item, key) => { uploads += 1; assert.equal(key, 'a'); return 'native-a'; },
+    select: id => { selected = id; }, readback: () => selected
+  };
+  const disabled = core.art(null, () => 'idle', Date.now);
+  assert.equal((await disabled.publish({id: 'a'})).status, 'unsupported');
+  const adapter = core.art(transport, () => viewing, Date.now);
+  assert.equal((await adapter.publish({id: 'a'})).status, 'busy');
+  assert.equal(uploads, 0);
+  viewing = 'idle';
+  const job = adapter.publish({id: 'a'});
+  assert.equal(adapter.publish({id: 'a'}), job);
+  assert.equal((await job).status, 'ready');
+  assert.equal((await adapter.publish({id: 'a'})).status, 'ready');
+  assert.equal(uploads, 1);
+});
+
+test('Art Mode start guards, timeout, storage limits and retry backoff', async () => {
+  let time = 800;
+  const blocked = core.art({upload: () => { throw {code: 'storage-full'}; }, select() {}, readback() {}}, () => 'idle', () => time, 10);
+  assert.equal((await blocked.publish({id: 'b'})).status, 'storage-full');
+  assert.equal((await blocked.publish({id: 'b'})).status, 'backoff');
+  time += 31000;
+  assert.equal((await blocked.publish({id: 'b'})).status, 'storage-full');
+  const timed = core.art({upload: () => new Promise(() => {}), select() {}, readback() {}}, () => 'idle', Date.now, 5);
+  assert.equal((await timed.publish({id: 'c'})).status, 'error');
+  let state = 'idle';
+  const changing = core.art({upload() { state = 'watching'; return 'n'; }, select() { assert.fail('must not select'); }, readback() {}}, () => state, Date.now);
+  assert.equal((await changing.publish({id: 'd'})).status, 'busy');
+});
+
+test('calendar preserves all-day dates and resolves explicit IANA timezone Instants', () => {
+  const entries = lifestyle.calendar([
+    'BEGIN:VCALENDAR', 'BEGIN:VEVENT', 'DTSTART;TZID=America/New_York:20261205T120000', 'SUMMARY:Fixture', 'END:VEVENT',
+    'BEGIN:VEVENT', 'DTSTART;VALUE=DATE:20261207', 'SUMMARY:All day', 'END:VEVENT', 'END:VCALENDAR'
+  ].join('\r\n'));
+  assert.equal(entries[0].at, Date.parse('2026-12-05T17:00Z'));
+  assert.equal(entries[1].allDay, true);
+  assert.equal(entries[1].title, 'All day');
+  assert.equal(lifestyle.coords('51.52, -0.16').lon, -0.2);
+  assert.equal(lifestyle.coords('91,0'), null);
+});
+
+test('weather is opt-in, caches a stale timestamp offline, and disconnect removes it', async () => {
+  let calls = 0;
+  const live = lifestyle.create(async () => {
+    calls += 1;
+    return {current: {temperature_2m: 19, weather_code: 0}};
+  }, {paired: () => false});
+  const prefs = {weatherLocation: '', reminders: [], redact: true};
+  assert.equal((await live.today(prefs, true)).status, 'unavailable');
+  assert.equal(calls, 0);
+  prefs.weatherLocation = '51.5,-0.2';
+  assert.equal((await live.today(prefs, true)).status, 'ready');
+  const stale = await live.today(prefs, false);
+  assert.equal(stale.status, 'stale');
+  assert.ok(stale.updatedAt);
+  assert.equal(calls, 1);
+  live.disconnect('today');
+  assert.equal((await live.today(prefs, false)).status, 'offline');
+});
+
+test('sports preserves source timestamp, timezone and score, ignores invalid or duplicate rows', () => {
+  const fixture = {id: 'f', kind: 'golf', startsAt: '2026-12-05T11:00:00+09:00', title: 'Fixture', score: '-3'};
+  const payload = lifestyle.sports(JSON.stringify({version: 1, source: 'Test export', updatedAt: '2026-12-01T00:00:00.150Z',
+    events: [fixture, fixture, {...fixture, id: 'other', startsAt: '2026-01-01T00:01'}]}));
+  assert.equal(payload.events.length, 1);
+  assert.equal(payload.events[0].at, Date.parse('2026-12-05T02:00:00Z'));
+  assert.equal(payload.events[0].score, '-3');
+});

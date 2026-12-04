@@ -15,6 +15,7 @@
       ['appearance', 'Layout', 'Home composition and clock'],
       ['accessibility', 'Accessibility', 'Motion and contrast'],
       ['inputs', 'Entertainment', 'Last input and startup intent'],
+      ['gallery', 'Gallery settings', 'Museum opt-in, matte and image cache'],
       ['privacy', 'Privacy', 'Local storage and permissions'],
       ['integrations', 'Integrations', 'Provider availability'],
       ['diagnostics', 'Diagnostics', 'Platform capabilities'],
@@ -46,17 +47,31 @@
       setting('resumeInput', 'Primary Home action', prefs.resumeInput ? 'Last successful HDMI input' : 'HDMI 1', !prefs.resumeInput),
       setting('startup', 'HDMI 1 on startup', prefs.startup ? 'Requested · unsupported' : 'Off · preference only', !prefs.startup)
     ], 'setting-list'), status('Startup support unavailable', 'The saved preference records your intent. It has no effect on Samsung startup settings.'));
-    if (view === 'privacy') append(out, status('Preferences stay on this device', 'Layout, dock and favourites are saved locally. Connected permissions and credentials are currently unused.'),
+    if (view === 'gallery') append(out, grid([
+      setting('museum', 'Cleveland Museum images', prefs.museum ? 'Enabled' : 'Off · loads images from the museum', !prefs.museum),
+      setting('matte', 'Photo presentation', prefs.matte ? 'Matte' : 'Edge-to-edge', !prefs.matte),
+      setting('cacheQuota', 'Image cache quota', prefs.cacheQuota + ' MiB · paired bridge', prefs.cacheQuota === 64 ? 8 : prefs.cacheQuota * 2)
+    ], 'setting-list'), status('Image cache', Math.round(c.imageBytes() / 1024) + ' KiB used this session'),
+      actions(button('clear-gallery-cache', 'Clear image and forecast caches', c.clearCaches)));
+    if (view === 'privacy') append(out, status('Local permissions', 'Weather sends only opt-in approximate coordinates. Photo and calendar imports stay in this session. Reminder text stays on this device.'),
+      grid([setting('redact', 'Redact names and reminders', prefs.redact ? 'On' : 'Off', !prefs.redact)]),
       actions(button('privacy-recovery', 'Manage local preferences', function () { c.go('settings', 'recovery'); })));
-    if (view === 'integrations') Object.keys(connected).forEach(function (id) {
+    if (view === 'integrations') {
+      append(out, actions(button('clear-integration-cache', 'Clear image and forecast caches', c.clearCaches)));
+      Object.keys(connected).forEach(function (id) {
       var response = c.feed(id);
-      append(out, status(connected[id].title, response.status === 'loading' ? 'Checking availability…' : response.message || response.status));
-    });
+        append(out, status(connected[id].title, response.status === 'loading' ? 'Checking availability…' : response.message || response.status,
+          id === 'homeControl' ? null : button('disconnect-' + id, 'Disconnect ' + connected[id].title, function () {
+            c.confirm('Disconnect ' + connected[id].title + '?', 'Ephemeral provider data and permission for this connection will be cleared.', function () { c.disconnect(id); });
+          })));
+      });
+    }
     if (view === 'diagnostics') {
       append(out, status('Platform', c.platform.mode === 'simulator' ? 'Browser simulator · labelled fixture data' : 'Samsung Tizen'));
       append(out, grid(Stevie.capabilities.list(c.platform.capabilities).map(function (item) {
         return status(item.label, item.description);
       })));
+      append(out, status('Native artwork transport', c.nativeArt));
       append(out, status('Connectivity', c.online() ? 'Browser reports online' : 'Offline'));
     }
     if (view === 'recovery') append(out, status('Reset StevieTVOS preferences', 'Restores defaults for this app and leaves CleanFrame preferences intact.'),
