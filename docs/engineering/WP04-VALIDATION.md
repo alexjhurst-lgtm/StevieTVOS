@@ -6,12 +6,15 @@ The feature matrix in [RC2 assurance](WP04-ASSURANCE.md) records the acceptance 
 
 | Suite | Local result |
 | --- | --- |
-| Source lint, manifest and device adapter | Passed |
+| Source lint, manifest and device adapter | Passed, including 10 device tests |
 | Core | 7 passed |
 | Connected features and bridge | 13 JavaScript and 6 Python tests passed |
 | Release and native Art Mode tooling | 11 passed |
 | Mac installer and failure injection | 11 passed with a simulated SDK |
 | Existing tools | 15 passed |
+| Public-font browser | 11 StevieTVOS scenarios, 5 connected scenarios and 421 CleanFrame checks passed |
+| Visual regression | Visible focus and geometry passed across 26 captures at two resolutions |
+| CleanFrame performance regression | 40 checks passed |
 | Offline zsh entry point | Passed using Python 3.12 through uv |
 | Unsigned public packaging | Two exports compared byte-for-byte and matched |
 | Public-source safety check | Passed on 423 candidate files and reachable Git paths. Private-font byte comparison skipped because the environment had no private fonts |
@@ -31,7 +34,7 @@ Chromium 156.0.8078.4 on the same Cloud environment, loopback public assets, ext
 | 4K · 1× | 260.5 → 291.1 | 44.7 → 81.6 | 160.4 → 133.7 |
 | 4K · 4× | 465.3 → 431.8 | 57.1 → 93.9 | 286.2 → 319.3 |
 
-Both candidates retained 2.0 MiB of JavaScript heap following the route loop and 4.3 MiB after loading the catalogue. These measurements exclude decoder and GPU memory. The unsigned archive grew from 16,546,875 to 16,551,891 bytes. The 4K navigation tail regressed in this run and remains a performance acceptance risk on the target TV. [RC1 raw data](wp04-evidence/rc1-performance.json) · [RC2 raw data](wp04-evidence/rc2-performance.json)
+Both candidates retained 2.0 MiB of JavaScript heap following the route loop and 4.3 MiB after loading the catalogue. These measurements exclude decoder and GPU memory. The unsigned archive grew from 16,546,875 to 16,551,928 bytes. The 4K navigation tail regressed in this run and remains a performance acceptance risk on the target TV. [RC1 raw data](wp04-evidence/rc1-performance.json) · [RC2 raw data](wp04-evidence/rc2-performance.json)
 
 ## Before final release
 
