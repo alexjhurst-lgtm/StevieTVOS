@@ -313,25 +313,25 @@
     });
   }
   function prepare(id) {
-    if (id === 'gallery' && current.view === 'favourites' && !feeds.galleryFavourites) loadProvider('galleryFavourites');
-    if (id === 'gallery' && current.view === 'history') loadProvider('galleryHistory');
-    if (id === 'gallery' && museumView && !feeds.museum) loadProvider('museum');
+    if (id === 'gallery' && current.view === 'favourites' && !feeds.galleryFavourites) loadProvider('galleryFavourites', true);
+    if (id === 'gallery' && current.view === 'history') loadProvider('galleryHistory', true);
+    if (id === 'gallery' && museumView && !feeds.museum) loadProvider('museum', true);
     var prefs = store.get();
     var briefing = prefs.briefing && (prefs.weatherLocation || prefs.reminders.length || prefs.calendarFeeds && services.bridge.paired());
-    if (id === 'home' && briefing && !feeds.today) loadProvider('today');
-    if (providers[id] && !feeds[id]) loadProvider(id);
+    if (id === 'home' && briefing && !feeds.today) loadProvider('today', true);
+    if (providers[id] && !feeds[id]) loadProvider(id, true);
     else if (id === 'today' && briefing || id === 'homeControl' && services.bridge.paired() ||
-      id === 'connect' && services.bridge.paired() !== (feed(id).status === 'ready')) loadProvider(id);
+      id === 'connect' && services.bridge.paired() !== (feed(id).status === 'ready')) loadProvider(id, true);
     if (id === 'settings' && current.view === 'integrations') {
       Object.keys(providers).forEach(function (name) {
-        if (name !== 'gallery' && name !== 'galleryFavourites' && name !== 'galleryHistory' && name !== 'ambient' && name !== 'museum' && !feeds[name]) loadProvider(name);
+        if (name !== 'gallery' && name !== 'galleryFavourites' && name !== 'galleryHistory' && name !== 'ambient' && name !== 'museum' && !feeds[name]) loadProvider(name, true);
       });
     }
   }
   function feed(id) {
     return feeds[id] || {status: 'loading', data: null, message: 'Checking provider availability…'};
   }
-  function loadProvider(id) {
+  function loadProvider(id, enteringRoute) {
     var route = id === 'galleryFavourites' || id === 'galleryHistory' || id === 'museum' ? 'gallery' : id;
     var token = (feedTokens[id] || 0) + 1;
     feedTokens[id] = token;
@@ -343,7 +343,8 @@
       return !overlay && (current.id === route || current.id === 'settings' && current.view === 'integrations' ||
         current.id === 'home' && id === 'today');
     }
-    if (prior && prior.status !== 'loading' && visible()) render();
+    var showLoading = prior ? prior.status !== 'loading' : !enteringRoute;
+    if (showLoading && visible()) render();
     var query = id === 'museum' ? {search: search, cursor: pages[museumIndex], category: category, limit: 12} :
       {search: id === 'gallery' ? search : '', cursor: null, limit: 24};
     Stevie.providers.read(providers[id], query, c.online()).then(function (result) {
