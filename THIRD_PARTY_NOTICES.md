@@ -57,3 +57,7 @@ Development dependencies retain the licences in their npm packages. They are not
 ## RC3 entertainment presentation
 
 RC3 reuses the bundled streaming marks listed in the [icon source register](app/assets/icons/SOURCES.json) and its [additional sources](app/assets/icons/ADDITIONAL-SOURCES.json). Sky, BBC iPlayer and ITVX are identified by local monochrome typographic treatments, and the application does not imply affiliation or availability on a particular device. The monochrome navigation and input pictograms are original. The regraded Home crops derive from Cristina Gottardi’s already credited Sunlit ridges photograph. [Photo credit](app/assets/PHOTO-CREDIT.md)
+
+## RC3 cinematic backdrops
+
+The Home backdrop is derived from Alessandro Sacchi’s *Seceda mountains at dusk*, a CC0 photograph. The other plates are original generated photographic treatments. Credits, output rights and the preparation recipe are in the [backdrop source register](app/assets/stevie/scenes/SOURCES.md).

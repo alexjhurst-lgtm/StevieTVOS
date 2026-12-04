@@ -49,3 +49,9 @@ cd "$HOME/Library/Application Support/StevieTVOS/rc3" && ./scripts/install-stevi
 The installer uses macOS/zsh, the existing uv Python 3.12, Node 22+, the Samsung Tizen SDK and its existing certificates and SDB connection. Keep the TV idle at approval. Physical 4K responsiveness, certificate acceptance, TV app launch, HDMI return, Art Mode upload and matte readback, private HTTPS pairing, and standby behaviour remain hardware gates. Native background scheduling, automatic HDMI startup and native Home replacement remain disabled.
 
 [Installer, diagnostics and rollback](WP04-INSTALL.md) · [Physical hardware checklist](RC-ACCEPTANCE.md)
+
+## Cinematic visual follow-up
+
+The route surfaces still use warm-white marks, monochrome controls and charcoal tiles. Full-bleed plates restore colour and atmosphere behind those surfaces, from the CC0 Seceda photograph on Home to the cinema, museum, lake, living room, coastal and charcoal architectural scenes. Today selects a pregraded sky from provider conditions and day/night. Its default cloudscape is illustrative. Memories supports an explicitly enabled local album background and falls back to the coast when an album is unavailable. [Visual review and source rights](rc3-evidence/cinematic/README.md)
+
+The cinematic update remains on PR #6 for owner approval. Installation, merge and physical checks remain deferred.

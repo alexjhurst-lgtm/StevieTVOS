@@ -24,3 +24,7 @@ Configured Home shows all eight realistic simulation apps. [1080p](after/1920-ho
 Configured Entertainment shows fixture inputs and connection state. [1080p](after/1920-watch-configured.jpg) · [4K](after/3840-watch-configured.jpg)
 
 The baseline and candidate use the same 81-transition benchmark harness. [RC2 run 1](performance-before-1.json) · [RC2 run 2](performance-before-2.json) · [RC3 run 1](performance-after-1.json) · [RC3 run 2](performance-after-2.json)
+
+## Owner cinematic follow-up
+
+[Current cinematic review at 1080p and 4K](cinematic/README.md). The tables above show the initial monochrome PR and remain available as comparison evidence.

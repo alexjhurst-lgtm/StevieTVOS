@@ -54,6 +54,9 @@
     if (id === 'homeControl') return actions(button('refresh-home', 'Refresh discovery', function () { c.loadProvider(id); }),
       button('home-pair', 'Connection settings', function () { c.go('connect', '0'); }));
     if (id === 'memories') return actions(button('import-photos', 'Import photos', function () { c.importFile('memories'); }),
+      c.albums().length || c.prefs().memoryBackdrop ? button('memory-backdrop',
+        c.prefs().memoryBackdrop ? 'Use coastal background' : 'Use album photo as background',
+        function () { c.save({memoryBackdrop: !c.prefs().memoryBackdrop}); }) : null,
       button('name-album', 'Name next album', function () { c.edit('Album name', '', 32, c.setMemoryAlbum); }),
       sectionName === 'On this day' ? button('memory-date', c.memoryDate() || 'Choose photo date', function () {
         c.edit('Photo date (YYYY-MM-DD)', c.memoryDate(), 10, c.setMemoryDate);
@@ -140,7 +143,9 @@
     var data = response.data || {};
     var entries = data.sections || {};
     var out = append(node('div', 'editorial-stage editorial-' + id), head(definition.title, definition.description));
-    if (response.status !== 'ready' || id !== 'today') append(out, Stevie.gallery.providerState(c, id, response));
+    if (id === 'memories' && c.prefs().memoryBackdrop && data.photos && data.photos.Albums.length) {
+      append(out, status('Album background enabled', 'The first available photo stays on this screen.'));
+    } else append(out, Stevie.gallery.providerState(c, id, response));
     if (view) {
       var chosen = definition.sections[Number(view)];
       if (chosen) {

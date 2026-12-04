@@ -1,0 +1,476 @@
+{
+  "previous": [
+    {
+      "browser": "156.0.8078.4",
+      "method": "Fresh context startup, then 81 D-pad route transitions and forced GC. Loopback public assets; external requests blocked.",
+      "cases": [
+        {
+          "width": 1920,
+          "height": 1080,
+          "cpuThrottle": 1,
+          "readyMs": 475.4,
+          "routeMedianMs": 30.4,
+          "routeP95Ms": 34.3,
+          "measurements": 81,
+          "initial": {
+            "heapMiB": 1.9,
+            "nodes": 237
+          },
+          "after81Routes": {
+            "heapMiB": 2.2,
+            "nodes": 237
+          },
+          "catalogueReadyMs": 208.9,
+          "afterCatalogue": {
+            "heapMiB": 4.4,
+            "nodes": 265
+          }
+        },
+        {
+          "width": 1920,
+          "height": 1080,
+          "cpuThrottle": 4,
+          "readyMs": 548.7,
+          "routeMedianMs": 28.2,
+          "routeP95Ms": 36,
+          "measurements": 81,
+          "initial": {
+            "heapMiB": 1.9,
+            "nodes": 237
+          },
+          "after81Routes": {
+            "heapMiB": 2.2,
+            "nodes": 237
+          },
+          "catalogueReadyMs": 251.9,
+          "afterCatalogue": {
+            "heapMiB": 4.4,
+            "nodes": 325
+          }
+        },
+        {
+          "width": 3840,
+          "height": 2160,
+          "cpuThrottle": 1,
+          "readyMs": 225.5,
+          "routeMedianMs": 31.1,
+          "routeP95Ms": 38.5,
+          "measurements": 81,
+          "initial": {
+            "heapMiB": 1.9,
+            "nodes": 318
+          },
+          "after81Routes": {
+            "heapMiB": 2.2,
+            "nodes": 237
+          },
+          "catalogueReadyMs": 127.3,
+          "afterCatalogue": {
+            "heapMiB": 4.4,
+            "nodes": 325
+          }
+        },
+        {
+          "width": 3840,
+          "height": 2160,
+          "cpuThrottle": 4,
+          "readyMs": 366.9,
+          "routeMedianMs": 29.3,
+          "routeP95Ms": 49,
+          "measurements": 81,
+          "initial": {
+            "heapMiB": 1.9,
+            "nodes": 237
+          },
+          "after81Routes": {
+            "heapMiB": 2.2,
+            "nodes": 237
+          },
+          "catalogueReadyMs": 265.2,
+          "afterCatalogue": {
+            "heapMiB": 4.4,
+            "nodes": 325
+          }
+        }
+      ]
+    },
+    {
+      "browser": "156.0.8078.4",
+      "method": "Fresh context startup, then 81 D-pad route transitions and forced GC. Loopback public assets; external requests blocked.",
+      "cases": [
+        {
+          "width": 1920,
+          "height": 1080,
+          "cpuThrottle": 1,
+          "readyMs": 327.1,
+          "routeMedianMs": 29.5,
+          "routeP95Ms": 39.1,
+          "measurements": 81,
+          "initial": {
+            "heapMiB": 1.9,
+            "nodes": 237
+          },
+          "after81Routes": {
+            "heapMiB": 2.2,
+            "nodes": 237
+          },
+          "catalogueReadyMs": 157.8,
+          "afterCatalogue": {
+            "heapMiB": 4.4,
+            "nodes": 325
+          }
+        },
+        {
+          "width": 1920,
+          "height": 1080,
+          "cpuThrottle": 4,
+          "readyMs": 507.9,
+          "routeMedianMs": 28.2,
+          "routeP95Ms": 46,
+          "measurements": 81,
+          "initial": {
+            "heapMiB": 1.9,
+            "nodes": 237
+          },
+          "after81Routes": {
+            "heapMiB": 2.2,
+            "nodes": 237
+          },
+          "catalogueReadyMs": 229.2,
+          "afterCatalogue": {
+            "heapMiB": 4.4,
+            "nodes": 325
+          }
+        },
+        {
+          "width": 3840,
+          "height": 2160,
+          "cpuThrottle": 1,
+          "readyMs": 259.3,
+          "routeMedianMs": 30.7,
+          "routeP95Ms": 36.8,
+          "measurements": 81,
+          "initial": {
+            "heapMiB": 1.9,
+            "nodes": 325
+          },
+          "after81Routes": {
+            "heapMiB": 2.2,
+            "nodes": 237
+          },
+          "catalogueReadyMs": 171.7,
+          "afterCatalogue": {
+            "heapMiB": 4.4,
+            "nodes": 325
+          }
+        },
+        {
+          "width": 3840,
+          "height": 2160,
+          "cpuThrottle": 4,
+          "readyMs": 423.1,
+          "routeMedianMs": 29.2,
+          "routeP95Ms": 49.6,
+          "measurements": 81,
+          "initial": {
+            "heapMiB": 1.9,
+            "nodes": 237
+          },
+          "after81Routes": {
+            "heapMiB": 2.2,
+            "nodes": 237
+          },
+          "catalogueReadyMs": 287.4,
+          "afterCatalogue": {
+            "heapMiB": 4.4,
+            "nodes": 325
+          }
+        }
+      ]
+    }
+  ],
+  "cinematic": [
+    {
+      "browser": "156.0.8078.4",
+      "method": "Fresh context startup, then 81 D-pad route transitions and forced GC. Loopback public assets; external requests blocked.",
+      "cases": [
+        {
+          "width": 1920,
+          "height": 1080,
+          "cpuThrottle": 1,
+          "readyMs": 330.9,
+          "routeMedianMs": 29.7,
+          "routeP95Ms": 49.6,
+          "measurements": 81,
+          "initial": {
+            "heapMiB": 1.9,
+            "nodes": 321
+          },
+          "after81Routes": {
+            "heapMiB": 2.2,
+            "nodes": 237
+          },
+          "catalogueReadyMs": 136.9,
+          "afterCatalogue": {
+            "heapMiB": 4.4,
+            "nodes": 325
+          }
+        },
+        {
+          "width": 1920,
+          "height": 1080,
+          "cpuThrottle": 4,
+          "readyMs": 389.3,
+          "routeMedianMs": 28,
+          "routeP95Ms": 41.9,
+          "measurements": 81,
+          "initial": {
+            "heapMiB": 1.9,
+            "nodes": 237
+          },
+          "after81Routes": {
+            "heapMiB": 2.2,
+            "nodes": 237
+          },
+          "catalogueReadyMs": 298.5,
+          "afterCatalogue": {
+            "heapMiB": 4.4,
+            "nodes": 325
+          }
+        },
+        {
+          "width": 3840,
+          "height": 2160,
+          "cpuThrottle": 1,
+          "readyMs": 200.3,
+          "routeMedianMs": 41.7,
+          "routeP95Ms": 116.5,
+          "measurements": 81,
+          "initial": {
+            "heapMiB": 1.9,
+            "nodes": 273
+          },
+          "after81Routes": {
+            "heapMiB": 2.2,
+            "nodes": 237
+          },
+          "catalogueReadyMs": 149.7,
+          "afterCatalogue": {
+            "heapMiB": 4.4,
+            "nodes": 325
+          }
+        },
+        {
+          "width": 3840,
+          "height": 2160,
+          "cpuThrottle": 4,
+          "readyMs": 347.1,
+          "routeMedianMs": 48.3,
+          "routeP95Ms": 102.5,
+          "measurements": 81,
+          "initial": {
+            "heapMiB": 1.9,
+            "nodes": 313
+          },
+          "after81Routes": {
+            "heapMiB": 2.2,
+            "nodes": 237
+          },
+          "catalogueReadyMs": 341.9,
+          "afterCatalogue": {
+            "heapMiB": 4.4,
+            "nodes": 325
+          }
+        }
+      ]
+    },
+    {
+      "browser": "156.0.8078.4",
+      "method": "Fresh context startup, then 81 D-pad route transitions and forced GC. Loopback public assets; external requests blocked.",
+      "cases": [
+        {
+          "width": 1920,
+          "height": 1080,
+          "cpuThrottle": 1,
+          "readyMs": 273.9,
+          "routeMedianMs": 30.6,
+          "routeP95Ms": 33.7,
+          "measurements": 81,
+          "initial": {
+            "heapMiB": 1.9,
+            "nodes": 237
+          },
+          "after81Routes": {
+            "heapMiB": 2.2,
+            "nodes": 237
+          },
+          "catalogueReadyMs": 133.9,
+          "afterCatalogue": {
+            "heapMiB": 4.4,
+            "nodes": 325
+          }
+        },
+        {
+          "width": 1920,
+          "height": 1080,
+          "cpuThrottle": 4,
+          "readyMs": 400.6,
+          "routeMedianMs": 27.8,
+          "routeP95Ms": 54.4,
+          "measurements": 81,
+          "initial": {
+            "heapMiB": 1.9,
+            "nodes": 237
+          },
+          "after81Routes": {
+            "heapMiB": 2.2,
+            "nodes": 237
+          },
+          "catalogueReadyMs": 209,
+          "afterCatalogue": {
+            "heapMiB": 4.4,
+            "nodes": 325
+          }
+        },
+        {
+          "width": 3840,
+          "height": 2160,
+          "cpuThrottle": 1,
+          "readyMs": 200.2,
+          "routeMedianMs": 42.7,
+          "routeP95Ms": 79.1,
+          "measurements": 81,
+          "initial": {
+            "heapMiB": 1.9,
+            "nodes": 237
+          },
+          "after81Routes": {
+            "heapMiB": 2.2,
+            "nodes": 237
+          },
+          "catalogueReadyMs": 152.8,
+          "afterCatalogue": {
+            "heapMiB": 4.4,
+            "nodes": 265
+          }
+        },
+        {
+          "width": 3840,
+          "height": 2160,
+          "cpuThrottle": 4,
+          "readyMs": 458.3,
+          "routeMedianMs": 47.5,
+          "routeP95Ms": 91.8,
+          "measurements": 81,
+          "initial": {
+            "heapMiB": 1.9,
+            "nodes": 237
+          },
+          "after81Routes": {
+            "heapMiB": 2.2,
+            "nodes": 237
+          },
+          "catalogueReadyMs": 303,
+          "afterCatalogue": {
+            "heapMiB": 4.4,
+            "nodes": 325
+          }
+        }
+      ]
+    },
+    {
+      "browser": "156.0.8078.4",
+      "method": "Fresh context startup, then 81 D-pad route transitions and forced GC. Loopback public assets; external requests blocked.",
+      "cases": [
+        {
+          "width": 1920,
+          "height": 1080,
+          "cpuThrottle": 1,
+          "readyMs": 269.5,
+          "routeMedianMs": 29.8,
+          "routeP95Ms": 39.7,
+          "measurements": 81,
+          "initial": {
+            "heapMiB": 1.9,
+            "nodes": 237
+          },
+          "after81Routes": {
+            "heapMiB": 2.2,
+            "nodes": 237
+          },
+          "catalogueReadyMs": 134.3,
+          "afterCatalogue": {
+            "heapMiB": 4.4,
+            "nodes": 325
+          }
+        },
+        {
+          "width": 1920,
+          "height": 1080,
+          "cpuThrottle": 4,
+          "readyMs": 352.3,
+          "routeMedianMs": 29.1,
+          "routeP95Ms": 59.3,
+          "measurements": 81,
+          "initial": {
+            "heapMiB": 1.9,
+            "nodes": 237
+          },
+          "after81Routes": {
+            "heapMiB": 2.2,
+            "nodes": 237
+          },
+          "catalogueReadyMs": 222.4,
+          "afterCatalogue": {
+            "heapMiB": 4.4,
+            "nodes": 325
+          }
+        },
+        {
+          "width": 3840,
+          "height": 2160,
+          "cpuThrottle": 1,
+          "readyMs": 215.6,
+          "routeMedianMs": 44.6,
+          "routeP95Ms": 92.4,
+          "measurements": 81,
+          "initial": {
+            "heapMiB": 1.9,
+            "nodes": 325
+          },
+          "after81Routes": {
+            "heapMiB": 2.2,
+            "nodes": 237
+          },
+          "catalogueReadyMs": 176.1,
+          "afterCatalogue": {
+            "heapMiB": 4.4,
+            "nodes": 265
+          }
+        },
+        {
+          "width": 3840,
+          "height": 2160,
+          "cpuThrottle": 4,
+          "readyMs": 508,
+          "routeMedianMs": 49.4,
+          "routeP95Ms": 94.3,
+          "measurements": 81,
+          "initial": {
+            "heapMiB": 1.9,
+            "nodes": 237
+          },
+          "after81Routes": {
+            "heapMiB": 2.2,
+            "nodes": 237
+          },
+          "catalogueReadyMs": 374.5,
+          "afterCatalogue": {
+            "heapMiB": 4.4,
+            "nodes": 325
+          }
+        }
+      ]
+    }
+  ]
+}

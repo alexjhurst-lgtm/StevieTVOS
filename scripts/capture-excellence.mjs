@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
-import {openPreview} from './browser.mjs';
+import {openPreview, root} from './browser.mjs';
 
 const destination = process.argv[2] || '.local/qa/wp04-visual';
 const folder = resolve(destination);
@@ -56,11 +56,12 @@ try {
     const context = await preview.browser.newContext({viewport: {width, height: width * 9 / 16},
       timezoneId: 'Europe/London', locale: 'en-GB', reducedMotion: 'reduce'});
     try {
+      let afterDark = false;
       await context.route('**/*', route => {
         if (route.request().url().startsWith(preview.baseURL)) return route.continue();
         if (route.request().url().startsWith('https://api.open-meteo.com/')) {
           return route.fulfill({headers: {'Access-Control-Allow-Origin': '*'}, json: {
-            current: {temperature_2m: 12, weather_code: 2},
+            current: {temperature_2m: afterDark ? 8 : 12, weather_code: afterDark ? 61 : 2, is_day: afterDark ? 0 : 1},
             daily: {time: ['2026-12-04', '2026-12-05'], temperature_2m_min: [7, 6],
               temperature_2m_max: [12, 14], weather_code: [2, 0]}
           }});
@@ -93,6 +94,29 @@ try {
         await byId(page, 'nav-today').click();
         await page.locator('.forecast-strip').first().waitFor();
         await capture(page, width + '-today-configured');
+        const cinematic = await page.locator('.route-atmosphere[data-scene]').count();
+        if (cinematic) {
+          afterDark = true;
+          await page.clock.setFixedTime(Date.parse('2026-12-04T20:10:00Z'));
+          await page.evaluate(() => localStorage.setItem('stevietvos.preferences', JSON.stringify({
+            version: 3, data: {weatherLocation: '51.5,-0.2', redact: true}
+          })));
+          await page.goto(base);
+          await byId(page, 'nav-today').click();
+          await page.locator('.route-atmosphere[data-scene="today-storm-night"]').waitFor({state: 'attached'});
+          await capture(page, width + '-today-storm-night');
+          await page.clock.setFixedTime(localDate);
+
+          await byId(page, 'nav-memories').click();
+          const photos = page.waitForEvent('filechooser');
+          await byId(page, 'import-photos').click();
+          await (await photos).setFiles(resolve(root, 'app/assets/wallpapers/forest-thumb.jpg'));
+          await byId(page, 'memory-backdrop').click();
+          await page.locator('.route-atmosphere.personal-scene').waitFor({state: 'attached'});
+          await capture(page, width + '-memories-personal');
+          await byId(page, 'memory-backdrop').click();
+          assert.equal(await page.locator('.route-atmosphere.personal-scene').count(), 0);
+        }
       } else {
       await page.evaluate(() => localStorage.setItem('stevietvos.preferences', JSON.stringify({
         version: 3, data: {weatherLocation: '51.5,-0.2', reminders: ['Synthetic reminder'], redact: true}

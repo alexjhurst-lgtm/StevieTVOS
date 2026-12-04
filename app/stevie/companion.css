@@ -111,8 +111,7 @@ main {
   flex-direction: column;
   justify-content: flex-end;
   padding: 2rem 1.65rem 1.7rem;
-  background: linear-gradient(0deg, #161616, rgba(18, 26, 21, .27)),
-    #2b2b2b url('../assets/wallpapers/ridge.jpg') center 45%/cover;
+  background: #171717 url('../assets/stevie/scenes/curves.jpg') center / cover;
 }
 
 .companion-intro a {

@@ -33,3 +33,20 @@ At 4K / 4×, RC2's individual p95 results were 84.0 and 48.4 ms. RC3 measured 58
 | Licence and public package | Verified the unchanged MIT licence and the current notices, artwork credits and icon source register inside the export. Both unsigned exports matched byte-for-byte. Size 16,902,755 bytes, SHA-256 `492694766bd27422227d33cd910fc7254e0dc00443941176352240f64ebf9ee3` |
 
 Physical approval remains open. The existing signed-widget architecture and recovery are unchanged. No TV was contacted, no packages were signed or deployed, and no Samsung system setting was modified.
+
+## Cinematic follow-up
+
+The comparison below uses the initial RC3 PR at `722a65e`, with two runs of the original design and three runs of the cinematic design. Each used a fresh browser context, identical viewport and CPU settings, and 81 D-pad route transitions. These are medians across runs, in milliseconds. [Individual runs](rc3-evidence/cinematic/performance.json)
+
+| Render size and CPU | Startup old / cinematic | Route median old / cinematic | Route p95 old / cinematic |
+| --- | ---: | ---: | ---: |
+| 1080p · 1× | 401.2 / 273.9 | 29.9 / 29.8 | 36.7 / 39.7 |
+| 1080p · 4× | 528.3 / 389.3 | 28.2 / 28.0 | 41.0 / 54.4 |
+| 4K · 1× | 242.4 / 200.3 | 30.9 / 42.7 | 37.6 / 92.4 |
+| 4K · 4× | 395.0 / 458.3 | 29.2 / 48.3 | 49.3 / 94.3 |
+
+Full-screen image rasterisation increased the 4K tail. The cinematic 4K / 4× p95 runs were 102.5, 91.8 and 94.3 ms compared with 49.0 and 49.6 ms. A traced forced compositor layer showed raster tasks dominating over layout and event dispatch. Experiments with logical-HD forced layers, directly composited image elements and native-size UHD derivatives did not improve the result and were discarded. The update retains one stationary background, precomposed JPEG grades, the persistent shell and rail and bounded gallery behaviour. It performs no live blur. Forced-GC heap after navigation remained 2.2 MiB across runs. The measurements cover Chromium and exclude GPU memory and physical Tizen performance. The 4K regression remains a release review gate.
+
+The visual audit increased contrast behind the weather schedule, settings and clock after seeing bright areas compete with small type. All plates are bundled. Home ships at 2,560 × 1,440 pixels and the generated JPEGs retain approximately 1,672 × 940 of their source pixels. [Current captures and image provenance](rc3-evidence/cinematic/README.md)
+
+The cinematic follow-up passed source, manifest, device, unit, integration, installer, public-source and browser suites, including 421 CleanFrame checks, 16 StevieTVOS browser scenarios and 13 installer tests. All 36 latest captures were visually inspected, including changed condition and night palettes and a local test-photo backdrop. The retained CleanFrame timing suite passed all 40 checks with three frame-budget observations. The offline installer dry-run passed. npm and the pinned Python advisory scan found zero known vulnerabilities. Two unsigned exports matched byte-for-byte at 18,876,805 bytes and SHA-256 `b391829132720f8d0f77cddcf6cd23e1468ca98277ec996273e7d4682f969dba`.

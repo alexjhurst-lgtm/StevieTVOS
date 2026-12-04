@@ -53,7 +53,7 @@
       append(node('div', 'home-source'), inputMark(prefs, port), node('span', '', 'HDMI ' + port + (source && source.active ? ' · Active' : ''))),
       actions(button('home-hdmi', 'Watch ' + title, function () { c.input(port); }, 'primary', true),
         button('home-gallery', 'Gallery', function () { c.go('gallery'); }, 'secondary'))),
-      node('span', 'hero-credit', 'Sunlit ridges · Cristina Gottardi'));
+      node('span', 'hero-credit', 'Seceda at dusk · Alessandro Sacchi'));
     var tiles = c.dock().map(function (app) { return appCard(c, app); });
     var dock = section('Streaming apps', tiles.length ? grid(tiles, 'service-grid dock') :
       c.device.apps.status === 'ready' && c.device.apps.data.length ?

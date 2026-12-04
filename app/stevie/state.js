@@ -23,6 +23,7 @@
       lastInput: port(value.lastInput),
       resumeInput: value.resumeInput === true,
       aliases: {}, inputIcons: {},
+      memoryBackdrop: value.memoryBackdrop === true,
       sportsEnabled: value.sportsEnabled === true,
       inputPins: array(value.inputPins, /^\d{1,2}$/, 16),
       dock: array(value.dock, /^[a-z0-9_.-]{1,100}$/i, 8),
