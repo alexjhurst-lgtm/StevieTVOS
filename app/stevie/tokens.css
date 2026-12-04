@@ -1,0 +1,41 @@
+@font-face {
+  font-family: Geist;
+  src: url('../assets/fonts/geist/Geist-Variable.ttf');
+  font-display: swap;
+  font-weight: 100 900;
+}
+
+@font-face {
+  font-family: Newsreader;
+  src: url('../assets/fonts/newsreader/Newsreader-Variable.ttf');
+  font-display: swap;
+  font-weight: 300 700;
+}
+
+:root {
+  font-size: 1.25vw;
+  --ink: #f6f0e2;
+  --muted: #bcc8b9;
+  --canvas: #101912;
+  --rail: #131d16;
+  --surface: #1c2a20;
+  --raised: #27372a;
+  --rule: #394a3b;
+  --accent: #dbe8b4;
+  --focus: #f2e8b5;
+  --display: Newsreader,Georgia,serif;
+  --body: Geist,Arial,sans-serif;
+  --radius: .7rem;
+}
+
+[data-contrast="true"] {
+  --ink: #fff;
+  --muted: #eee;
+  --canvas: #090e0a;
+  --rail: #0b100c;
+  --surface: #17241a;
+  --raised: #233526;
+  --rule: #879a87;
+  --accent: #f7ffcc;
+  --focus: #fff38e;
+}

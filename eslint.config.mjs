@@ -7,7 +7,7 @@ export default [{
     globals: {
       window: 'readonly', document: 'readonly', Image: 'readonly', localStorage: 'readonly',
       setTimeout: 'readonly', clearTimeout: 'readonly', Promise: 'readonly',
-      FrameDevice: 'readonly', tizen: 'readonly'
+      FrameDevice: 'readonly', tizen: 'readonly', Stevie: 'readonly'
     }
   },
   rules: {
