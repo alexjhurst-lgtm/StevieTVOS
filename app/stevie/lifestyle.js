@@ -89,6 +89,42 @@
     if (code < 80 || code < 90 && code >= 85) return 'Snow';
     return 'Thunderstorms';
   }
+  function number(value) { return typeof value === 'number' && isFinite(value) ? Math.round(value) : null; }
+  function weatherModel(payload) {
+    var current = payload.current || {}, daily = payload.daily || {}, hourly = payload.hourly || {};
+    function field(series, key, index) { return number((series[key] || [])[index]); }
+    function tick(time) { return typeof time === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(time); }
+    function day(time) { return typeof time === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(time); }
+    var hour = tick(current.time) ? current.time.slice(0, 13) + ':00' : '';
+    var times = Array.isArray(hourly.time) ? hourly.time : [];
+    var dayTimes = Array.isArray(daily.time) ? daily.time : [];
+    var forecast = dayTimes.slice(0, 5).map(function (date, index) {
+      return {date: date, code: field(daily, 'weather_code', index),
+        low: field(daily, 'temperature_2m_min', index), high: field(daily, 'temperature_2m_max', index),
+        rain: field(daily, 'precipitation_probability_max', index)};
+    }).filter(function (entry) { return day(entry.date) && entry.code !== null && entry.low !== null && entry.high !== null; });
+    var next = times.slice(0, 120).map(function (time, index) {
+      return {time: time, temp: field(hourly, 'temperature_2m', index), code: field(hourly, 'weather_code', index),
+        rain: field(hourly, 'precipitation_probability', index), night: field(hourly, 'is_day', index) === 0};
+    }).filter(function (entry) { return tick(entry.time) && entry.time >= hour && entry.temp !== null && entry.code !== null; }).slice(0, 6);
+    var today = forecast.find(function (entry) { return entry.date === hour.slice(0, 10); }) || forecast[0] || {};
+    return {temp: number(current.temperature_2m), feels: number(current.apparent_temperature),
+      wind: number(current.wind_speed_10m), code: number(current.weather_code), night: current.is_day === 0,
+      rain: next.length && next[0].rain !== null ? next[0].rain : null, high: today.high, low: today.low,
+      hours: next, days: forecast};
+  }
+  function demoWeather() {
+    var current = {temperature_2m: 12, apparent_temperature: 9, wind_speed_10m: 16, weather_code: 2, is_day: 1, time: '2026-12-04T15:00'};
+    var hourly = {time: ['15:00','16:00','17:00','18:00','19:00','20:00'].map(function (time) { return '2026-12-04T' + time; }),
+      temperature_2m: [12, 11, 10, 9, 9, 8], weather_code: [2, 2, 3, 61, 61, 3],
+      precipitation_probability: [20, 25, 35, 65, 55, 30], is_day: [1, 1, 0, 0, 0, 0]};
+    var daily = {time: ['2026-12-04','2026-12-05','2026-12-06','2026-12-07','2026-12-08'],
+      weather_code: [2,61,3,0,2], temperature_2m_min: [6,8,7,5,4], temperature_2m_max: [13,12,11,10,11],
+      precipitation_probability_max: [65,80,35,10,25]};
+    var data = weatherModel({current: current, hourly: hourly, daily: daily});
+    data.demo = true;
+    return {model: data, description: '12 °C · Cloud cover', at: Date.now(), updatedAt: null, days: []};
+  }
   function create(request, bridge) {
     var agenda = null, fixtures = null, remoteCalendar = null, remoteSports = null, photos = [], weather = null, pending = null, generation = 0;
     var vault = Stevie.photoVault && Stevie.photoVault.create(window.indexedDB), restored = null;
@@ -190,7 +226,9 @@
       if (pending && pending.key === key) return pending.promise;
       var stamp = generation;
       var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + location.lat + '&longitude=' + location.lon +
-        '&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&forecast_days=5&timezone=auto';
+        '&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m' +
+        '&hourly=temperature_2m,weather_code,precipitation_probability,is_day' +
+        '&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&forecast_days=5&timezone=auto';
       var promise = request(url, 'json', {maximum: 100000}).then(function (payload) {
         var current = payload && payload.current;
         if (!current || typeof current.temperature_2m !== 'number' || typeof current.weather_code !== 'number') throw new Error('Invalid forecast');
@@ -202,7 +240,7 @@
             return {title: label(time, 12), detail: weatherDescription(daily.weather_code[index]) + ' · ' +
               Math.round(daily.temperature_2m_min[index]) + '–' + Math.round(daily.temperature_2m_max[index]) + ' °C'};
           }).filter(function (entry) { return entry.title && entry.detail.indexOf('NaN') < 0; }) : [];
-        weather = {key: key, at: now, updatedAt: new Date(now).toISOString(), days: days,
+        weather = {key: key, at: now, updatedAt: new Date(now).toISOString(), days: days, model: weatherModel(payload),
           description: Math.round(current.temperature_2m) + ' °C · ' + weatherDescription(current.weather_code)};
         return weather;
       }).catch(snapshot).then(function (result) {
@@ -215,9 +253,9 @@
     function response(status, sections, rows, message, updatedAt, photos) {
       return {status: status, data: {sections: sections, rows: rows, photos: photos}, message: message, updatedAt: updatedAt || null};
     }
-    function today(prefs, online) {
+    function today(prefs, online, configuredDemo) {
       var location = coords(prefs.weatherLocation);
-      var fetch = location ? forecast(location, online) : Promise.resolve(null);
+      var fetch = location ? forecast(location, online) : Promise.resolve(configuredDemo ? demoWeather() : null);
       var calendarRead = prefs.calendarFeeds && bridge.paired() && online ?
         bridge.read('calendar').then(function (data) {
           if (data.calendar) remoteCalendar = {events: calendar(data.calendar), at: data.updatedAt, stale: data.stale};
@@ -233,8 +271,12 @@
         var rows = {Weather: current ? current.days : [], Calendar: (events || []).slice(0, 12).map(function (event) {
           return {title: prefs.redact ? 'Busy' : event.title, detail: event.allDay ? new Date(event.at).toLocaleDateString() + ' · All day' : localTime(event.at)};
         }), Reminders: prefs.reminders.map(function (reminder) { return {title: prefs.redact ? 'Private reminder' : reminder, detail: 'Local reminder'}; })};
+        if (configuredDemo && current && current.model.demo) {
+          if (!active) rows.Calendar = [{title: 'Household dinner', detail: '18:30'}, {title: 'Film night', detail: '20:00'}];
+          if (!prefs.reminders.length) rows.Reminders = [{title: 'Put the recycling out', detail: 'This evening'}];
+        }
         var sections = {
-          Weather: current ? current.description + ' · Open-Meteo (CC BY 4.0)' :
+          Weather: current ? current.description + (current.model.demo ? ' · Simulated forecast' : ' · Open-Meteo (CC BY 4.0)') :
             location ? (online ? 'Forecast unavailable. Refresh to retry.' : 'Offline · no saved forecast for this location.') : 'Opt in with approximate coordinates',
           Calendar: active ? rows.Calendar.length + ' upcoming · ' + (feed ? 'paired calendar' : 'imported calendar') +
             (recurring ? ' · recurring series are not expanded' : '') :
@@ -247,9 +289,11 @@
         var staleCalendar = feed && (feed.stale || !online);
         var state = stale || staleCalendar ? 'stale' : current || active || prefs.reminders.length ? 'ready' : location ?
           (online ? 'error' : 'offline') : 'unavailable';
-        return response(state, sections, rows, stale ? 'Saved weather reading · ' + localTime(current.at) :
+        var report = response(state, sections, rows, stale ? 'Saved weather reading · ' + localTime(current.at) :
           staleCalendar ? 'Previously fetched calendar entries' : 'Weather, calendar and reminders stay optional.',
           current ? current.updatedAt : active && active.at);
+        report.data.weather = current && current.model;
+        return report;
       });
     }
     function readSports(prefs, online) {
@@ -334,5 +378,5 @@
       clear: function () { weather = pending = null; generation += 1; }
     };
   }
-  Stevie.lifestyle = {create: create, coords: coords, calendar: calendar, sports: sports, datetime: datetime};
+  Stevie.lifestyle = {create: create, coords: coords, calendar: calendar, sports: sports, datetime: datetime, weatherDescription: weatherDescription};
 }());

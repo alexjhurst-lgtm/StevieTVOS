@@ -13,9 +13,9 @@
   var connected = {
     today: {title: 'Today', description: 'A glance at the day ahead.', sections: [['Weather', 'Local conditions and forecast'], ['Calendar', 'Opt-in household calendars'], ['Reminders', 'Household reminders'], ['Briefing', 'A summary from configured sources']]},
     sports: {title: 'Sports', description: 'Follow the teams and events you care about.', sections: [['Teams', 'Followed teams and fixtures'], ['Golf', 'Permitted tour schedules and leaderboards']]},
-    homeControl: {title: 'Home Control', description: 'See what is available in your connected home.', sections: [['Lighting', 'Supported lights and rooms'], ['Heating', 'Supported climate devices'], ['Cameras', 'Opt-in camera availability']]},
-    memories: {title: 'Memories', description: 'Make room for photos you choose to share.', sections: [['Albums', 'Authorised photo collections'], ['On this day', 'Photos from your library']]},
-    connect: {title: 'Connect', description: 'Companion setup and pairing status.', sections: [['Pairing', 'Authenticated companion connection'], ['Permissions', 'Access granted to paired companions']]}
+    homeControl: {title: 'Home Control', description: '', sections: [['Lighting', 'Supported lights and rooms'], ['Heating', 'Supported climate devices'], ['Cameras', 'Opt-in camera availability']]},
+    memories: {title: 'Memories', description: '', sections: [['Albums', 'Authorised photo collections'], ['On this day', 'Photos from your library']]},
+    connect: {title: 'Connect', description: '', sections: [['Pairing', 'Authenticated companion connection'], ['Permissions', 'Access granted to paired companions']]}
   };
   function list(items, c) {
     var ul = node('ul', 'data-list');
@@ -51,20 +51,12 @@
         c.save({calendarFeeds: !c.prefs().calendarFeeds});
       }) : null,
       button('refresh-today', 'Refresh', function () { c.loadProvider(id); }));
-    if (id === 'sports') return actions(
-      button('import-sports', 'Import sport schedule', function () { c.importFile('sports'); }),
-      button('sport-team', c.prefs().sportTeam || 'Filter by team', function () {
-        c.edit('Team name', c.prefs().sportTeam, 60, function (term) { c.save({sportTeam: term}); });
-      }),
-      c.bridge.paired() ? button('sports-live', c.prefs().sportsLive ? 'Disable football feed' : 'Enable football feed', function () {
-        c.save({sportsLive: !c.prefs().sportsLive});
-      }) : null,
-      button('sport-golf', c.prefs().showGolf ? 'Hide golf' : 'Show golf', function () {
-        c.save({showGolf: !c.prefs().showGolf});
-      }));
     if (id === 'homeControl') return actions(button('refresh-home', 'Refresh discovery', function () { c.loadProvider(id); }),
       button('home-pair', 'Connection settings', function () { c.go('connect', '0'); }));
     if (id === 'memories') return actions(button('import-photos', 'Import photos', function () { c.importFile('memories'); }),
+      c.albums().length || c.prefs().memoryBackdrop ? button('memory-backdrop',
+        c.prefs().memoryBackdrop ? 'Use coastal background' : 'Use album photo as background',
+        function () { c.save({memoryBackdrop: !c.prefs().memoryBackdrop}); }) : null,
       button('name-album', 'Name next album', function () { c.edit('Album name', '', 32, c.setMemoryAlbum); }),
       sectionName === 'On this day' ? button('memory-date', c.memoryDate() || 'Choose photo date', function () {
         c.edit('Photo date (YYYY-MM-DD)', c.memoryDate(), 10, c.setMemoryDate);
@@ -80,12 +72,80 @@
       c.bridge.paired() ? button('bridge-disconnect', 'Disconnect bridge', function () { c.disconnect(id); }) : null);
     return null;
   }
+  function weatherIcon(code, night) {
+    if (code < 2) return night ? 'moon' : 'sun';
+    if (code < 4) return 'cloud';
+    if (code < 50) return 'fog';
+    if (code < 70 || code >= 80 && code < 85) return 'rain';
+    if (code < 80 || code < 90) return 'snow';
+    return 'thunder';
+  }
+  function unit(value, suffix) { return typeof value === 'number' ? value + suffix : '—'; }
+  function forecastList(title, items, hourly) {
+    if (!items.length) return null;
+    var list = node('ul', 'forecast-strip');
+    items.forEach(function (item) {
+      var date = hourly ? item.time.slice(11) :
+        new Date(item.date + 'T12:00:00').toLocaleDateString(undefined, {weekday: 'short'});
+      append(list, append(node('li'), node('span', '', date), Stevie.icon(weatherIcon(item.code, item.night)),
+        node('strong', '', hourly ? unit(item.temp, '°') : unit(item.high, '°') + ' / ' + unit(item.low, '°')),
+        item.rain === null ? null : node('small', '', unit(item.rain, '% rain'))));
+    });
+    return section(title, list);
+  }
+  function dashboard(c, view) {
+    var response = c.feed('today'), data = response.data || {}, weather = data.weather, rows = data.rows || {};
+    var out = append(node('div', 'today-stage'), head('Today', ''));
+    var agenda = rows.Calendar || [], reminders = rows.Reminders || [];
+    if (view) {
+      var parts = view.split(':'), isAgenda = parts[0] === 'agenda';
+      var items = isAgenda ? agenda : reminders;
+      var page = Math.max(0, Math.min(Number(parts[1]) || 0, Math.ceil(items.length / 6) - 1));
+      var title = isAgenda ? 'Agenda' : 'Reminders';
+      return append(out, section(title, items.length ? list(items.slice(page * 6, (page + 1) * 6), c) : node('p', '', 'No entries')),
+        actions(page > 0 ? button('daily-prev', 'Previous', function () { c.go('today', parts[0] + ':' + (page - 1)); }) : null,
+          (page + 1) * 6 < items.length ? button('daily-next', 'Next', function () { c.go('today', parts[0] + ':' + (page + 1)); }) : null,
+          button('daily-back', 'Back', c.back)));
+    }
+    if (weather) {
+      var condition = weatherIcon(weather.code, weather.night);
+      var reading = append(node('div', 'weather-current weather-' + condition + (weather.night ? ' weather-night' : '')),
+        append(node('div', 'weather-reading'), Stevie.icon(condition, 'weather-icon symbol'),
+          append(node('div'), node('strong', '', unit(weather.temp, '°')),
+            node('span', '', Stevie.lifestyle.weatherDescription(weather.code)))),
+        append(node('div', 'weather-metrics'),
+          node('span', '', 'Feels like ' + unit(weather.feels, '°')),
+          node('span', '', 'High ' + unit(weather.high, '°') + ' · Low ' + unit(weather.low, '°')),
+          node('span', '', 'Rain ' + unit(weather.rain, '%')),
+          node('span', '', 'Wind ' + unit(weather.wind, ' km/h'))),
+        node('p', 'weather-source', weather.demo ? 'Simulated forecast · Sample agenda' :
+          'Open-Meteo · CC BY 4.0' + (response.updatedAt ? ' · ' + new Date(response.updatedAt).toLocaleTimeString(undefined, {hour: '2-digit', minute: '2-digit'}) : '')));
+      append(out, reading);
+    } else append(out, status(response.status === 'loading' ? 'Loading weather' : 'Weather unavailable',
+      data.sections && data.sections.Weather || 'Set your approximate location in Today settings.'));
+    if (response.status === 'stale') append(out, status('Previously loaded', response.message));
+    var schedule = append(node('div', 'daily-schedule'),
+      section('Agenda', agenda.length ? list(agenda.slice(0, 3), c) : node('p', 'muted', 'No upcoming entries'),
+        agenda.length > 3 ? button('all-agenda', 'View all', function () { c.go('today', 'agenda:0'); }, 'quiet-link') : null),
+      section('Reminders', reminders.length ? list(reminders.slice(0, 3), c) : node('p', 'muted', 'No reminders'),
+        reminders.length > 3 ? button('all-reminders', 'View all', function () { c.go('today', 'reminders:0'); }, 'quiet-link') : null));
+    if (data.sections && /recurring/.test(data.sections.Calendar || '')) append(schedule, node('p', 'muted', 'Recurring series are not expanded.'));
+    return append(out, append(node('div', 'daily-columns'), weather ? append(node('div', 'forecast-column'),
+      forecastList('Next six hours', weather.hours, true), forecastList('Five-day forecast', weather.days, false)) : null, schedule),
+      actions(button('today-settings', 'Today settings', function () { c.go('settings', 'today'); }, 'quiet-link', true)));
+  }
   function integration(c, id, view) {
+    if (id === 'today') return dashboard(c, view);
+    if (id === 'sports') return append(node('div', 'editorial-stage'), head('Sports', ''),
+      status(c.prefs().sportTeam || 'No favourite team', 'Team preferences are saved. Fixtures, scores and listings are planned for a future release.'),
+      actions(button('sports-settings', 'Sports settings', function () { c.go('settings', 'sports'); }, 'secondary', true)));
     var definition = connected[id], response = c.feed(id);
     var data = response.data || {};
     var entries = data.sections || {};
     var out = append(node('div', 'editorial-stage editorial-' + id), head(definition.title, definition.description));
-    if (response.status !== 'ready' || id !== 'today') append(out, Stevie.gallery.providerState(c, id, response));
+    if (id === 'memories' && c.prefs().memoryBackdrop && data.photos && data.photos.Albums.length) {
+      append(out, status('Album background enabled', 'The first available photo stays on this screen.'));
+    } else append(out, Stevie.gallery.providerState(c, id, response));
     if (view) {
       var chosen = definition.sections[Number(view)];
       if (chosen) {
@@ -125,5 +185,5 @@
     return append(out, grid(moduleRows, 'editorial-rows'), controls(c, id),
       actions(button('integration-settings', 'Integration settings', function () { c.go('settings', 'integrations'); })));
   }
-  Stevie.integrations = {render: integration, definitions: connected};
+  Stevie.integrations = {render: integration, definitions: connected, controls: controls};
 }());

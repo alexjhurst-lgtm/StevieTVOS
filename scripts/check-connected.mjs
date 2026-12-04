@@ -68,7 +68,9 @@ try {
   await page.route('https://api.open-meteo.com/**', async route => {
     if (hold.failWeather) return route.abort();
     assert.match(route.request().url(), /latitude=51\.5&longitude=-0\.2/);
-    return route.fulfill({json: {current: {temperature_2m: 12, weather_code: 2},
+    return route.fulfill({json: {current: {temperature_2m: 12, apparent_temperature: 9, wind_speed_10m: 17, weather_code: 2,
+      is_day: 1, time: '2026-12-04T15:00'},
+      hourly: {time: ['2026-12-04T15:00'], temperature_2m: [11], weather_code: [2], precipitation_probability: [20], is_day: [1]},
       daily: {time: ['2026-12-04'], temperature_2m_min: [5], temperature_2m_max: [13], weather_code: [0]}},
       headers: {'Access-Control-Allow-Origin': '*'}});
   });
@@ -144,13 +146,9 @@ try {
   console.log('PASS museum opt-in, rights, pagination, filters, search, cache quota and favourites');
 
   await id(page, 'nav-today').click();
-  await text(page, '.status h2', 'Unavailable');
+  await text(page, '.status h2', 'Weather unavailable');
+  await id(page, 'today-settings').click();
   await edit(page, 'set-weather', '51.52,-0.16');
-  await text(page, '#integration-0', '12 °C');
-  await id(page, 'integration-0').click();
-  await text(page, '.data-list', '5–13 °C');
-  await shot(page, 'weather-forecast');
-  await page.keyboard.press('Escape');
   const now = new Date();
   const tomorrow = new Date(now.getTime() + 2 * 86400000).toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
   const calendar = page.waitForEvent('filechooser');
@@ -158,12 +156,15 @@ try {
   await (await calendar).setFiles({name: 'sample.ics', mimeType: 'text/calendar', buffer: Buffer.from(
     'BEGIN:VCALENDAR\nBEGIN:VEVENT\nDTSTART:' + tomorrow + '\nSUMMARY:Synthetic calendar event\nEND:VEVENT\nEND:VCALENDAR'
   )});
-  await text(page, '#integration-1', '1 upcoming');
   await edit(page, 'add-reminder', 'SAMPLE REMINDER');
-  await id(page, 'integration-2').click();
-  await text(page, '.data-list', 'Private reminder');
-  assert.doesNotMatch(await page.locator('.data-list').innerText(), /SAMPLE REMINDER/);
-  await page.keyboard.press('Escape');
+  await id(page, 'nav-today').click();
+  await text(page, '.weather-reading', '12°');
+  await text(page, '.weather-metrics', 'Feels like 9°');
+  await text(page, '.forecast-strip', '11°');
+  await text(page, '.daily-schedule', 'Busy');
+  await text(page, '.daily-schedule', 'Private reminder');
+  assert.doesNotMatch(await page.locator('.daily-schedule').innerText(), /SAMPLE REMINDER/);
+  await shot(page, 'weather-forecast');
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'onLine', {configurable: true, value: false});
     window.dispatchEvent(new Event('offline'));
@@ -175,27 +176,19 @@ try {
     Object.defineProperty(navigator, 'onLine', {configurable: true, value: true});
     window.dispatchEvent(new Event('online'));
   });
-  console.log('PASS Today opt-in weather, stale offline reading, calendar import and reminder redaction');
+  console.log('PASS Today opt-in weather, hourly forecast, stale offline reading, calendar import and reminder redaction');
 
-  await id(page, 'nav-sports').click();
-  const fixture = page.waitForEvent('filechooser');
-  await id(page, 'import-sports').click();
-  await (await fixture).setFiles({name: 'sports.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({
-    version: 1, source: 'Synthetic test schedule', updatedAt: new Date().toISOString(),
-    events: [
-      {id: 'fixture', kind: 'team', startsAt: '2027-02-04T18:00:00+09:00', team: 'Sample FC', title: 'Sample FC vs Example', status: 'Final', score: '2–0'},
-      {id: 'round', kind: 'golf', startsAt: '2027-02-05T11:00:00Z', title: 'Example Open', score: '−3'}
-    ]
-  }))});
-  await text(page, '#integration-0', '1 fixtures');
+  assert.equal(await id(page, 'nav-sports').isVisible(), false);
+  await id(page, 'nav-settings').click();
+  await id(page, 'settings-sports').click();
+  await id(page, 'option-sportsEnabled').click();
+  assert.equal(await id(page, 'nav-sports').isVisible(), false);
   await edit(page, 'sport-team', 'Sample FC');
-  await id(page, 'integration-0').click();
-  await text(page, '.data-list', '2–0');
-  await shot(page, 'sports-import');
-  await page.keyboard.press('Escape');
-  await id(page, 'sport-golf').click();
-  await text(page, '#integration-1', 'Golf hidden');
-  console.log('PASS Sports licensed-import contract, team filter, scores, timezone and golf visibility');
+  await id(page, 'nav-sports').click();
+  await text(page, '.status', 'Sample FC');
+  await text(page, '.status', 'future release');
+  assert.equal(await id(page, 'import-sports').count(), 0);
+  console.log('PASS Sports is hidden until enabled and configured, with live and schedule features deferred');
 
   await id(page, 'nav-ambient').click();
   await id(page, 'picture-misty').click();

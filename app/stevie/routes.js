@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   var routes = [
-    ['home', 'Home', '⌂'], ['watch', 'Watch', '▣'], ['gallery', 'Gallery', '▧'],
+    ['home', 'Home', '⌂'], ['watch', 'Entertainment', '▣'], ['gallery', 'Gallery', '▧'],
     ['today', 'Today', '◷'], ['sports', 'Sports', '◎'], ['homeControl', 'Home Control', '◇'],
     ['ambient', 'Ambient', '≈'], ['memories', 'Memories', '▤'], ['connect', 'Connect', '↔'],
     ['settings', 'Settings', '≡']

@@ -45,7 +45,7 @@ async function shot(page, name) {
   await page.screenshot({path: resolve(screenshotFolder, name + '.jpg'), type: 'jpeg', quality: 88, animations: 'disabled'});
 }
 const routeTitles = {
-  home: 'A place to unwind.', watch: 'Watch', gallery: 'Gallery', today: 'Today', sports: 'Sports',
+  home: 'Home', watch: 'Entertainment', gallery: 'Gallery', today: 'Today', sports: 'Sports',
   homeControl: 'Home Control', ambient: 'Ambient', memories: 'Memories', connect: 'Connect', settings: 'Settings'
 };
 let count = 0;
@@ -58,7 +58,7 @@ async function check(label, body) {
 try {
   let page = await session();
   await open(page);
-  await text(page, 'main', 'Cinema');
+  await text(page, 'main', 'Netflix');
   await check('D-pad and Enter enter routes, Back restores focus, and edge presses keep a focus target', async () => {
     await focus(page, 'home-hdmi');
     await press(page, 'ArrowLeft');
@@ -68,9 +68,10 @@ try {
     await press(page, 'ArrowDown');
     await focus(page, 'nav-watch');
     await press(page, 'Enter');
-    await text(page, 'main h1', 'Watch');
+    await text(page, 'main h1', 'Entertainment');
+    await page.locator('#source-1').waitFor();
     await press(page, 'ArrowRight');
-    await focus(page, 'refresh-inputs');
+    await focus(page, 'source-1');
     await press(page, 'Escape');
     await focus(page, 'home-hdmi');
     await click(page, 'home-gallery');
@@ -80,10 +81,15 @@ try {
   });
   await check('All ten routes render at 1080p with labelled simulator data and valid visual focus', async () => {
     for (const [id, title] of Object.entries(routeTitles)) {
-      await click(page, 'nav-' + id);
+      if (id === 'sports') {
+        assert.equal(await page.locator('#nav-sports').isVisible(), false);
+        await click(page, 'nav-settings');
+        await click(page, 'settings-sports');
+        await click(page, 'sports-open');
+      } else await click(page, 'nav-' + id);
       await text(page, 'main h1', title);
       await text(page, '.topline', 'Browser simulator');
-      if (['today', 'sports', 'homeControl', 'memories', 'connect'].includes(id)) await text(page, '.status h2', 'Unavailable');
+      if (['homeControl', 'memories', 'connect'].includes(id)) await text(page, '.status h2', 'Unavailable');
       if (id === 'gallery' || id === 'ambient') await page.locator('#picture-misty').waitFor();
       if (id === 'watch') await page.locator('#source-1').waitFor();
       assert.equal(await page.locator('[aria-current="page"]').count(), 1);
@@ -95,7 +101,9 @@ try {
   await check('Watch enumerates sources and saves successful HDMI choices, aliases and favourites', async () => {
     await click(page, 'nav-watch');
     await text(page, '#source-3', 'No signal');
-    await click(page, 'source-2');
+    await click(page, 'nav-settings');
+    await click(page, 'settings-inputs');
+    await click(page, 'configure-source-2');
     await click(page, 'alias-input');
     await focus(page, 'key-A');
     await press(page, 'Enter');
@@ -108,33 +116,34 @@ try {
     await focus(page, 'alias-input');
     await text(page, 'main h1', 'Console');
     await click(page, 'pin-input');
-    await click(page, 'open-input');
+    await click(page, 'icon-input');
+    await click(page, 'nav-watch');
+    await click(page, 'source-2');
     await text(page, '.notice', 'Simulated input: HDMI 2');
-    await press(page, 'Escape');
-    await focus(page, 'source-2');
-    await text(page, '#source-2', 'Last opened');
-    await text(page, '#source-2', 'Favourite');
+    await text(page, '#source-2', 'Active');
+    assert.equal(await page.locator('#source-2 svg').count(), 1);
     await shot(page, 'watch-customised');
   });
   await check('Dock pinning, launch feedback and last-input intent persist across reload', async () => {
-    await click(page, 'watch-edit-dock');
-    await click(page, 'pin-demo.cinema');
+    await click(page, 'nav-settings');
+    await click(page, 'settings-inputs');
+    await click(page, 'edit-dock');
+    await click(page, 'pin-demo.netflix');
     await shot(page, 'edit-dock');
     await press(page, 'Escape');
-    await focus(page, 'watch-edit-dock');
-    await click(page, 'watch-settings');
+    await focus(page, 'edit-dock');
     await click(page, 'option-resumeInput');
     await click(page, 'option-startup');
     await text(page, '#option-startup', 'unsupported');
     await shot(page, 'settings-entertainment');
     await click(page, 'nav-home');
     await text(page, '#home-hdmi', 'Console');
-    await click(page, 'app-demo.music');
-    await text(page, '.notice', 'Simulated launch: Music');
+    await click(page, 'app-demo.hbomax');
+    await text(page, '.notice', 'Simulated launch: HBO Max');
     await open(page);
     await text(page, '#home-hdmi', 'Console');
-    await text(page, 'main', 'Music');
-    assert.equal(await page.locator('[id="app-demo.cinema"]').count(), 0);
+    await text(page, 'main', 'HBO Max');
+    assert.equal(await page.locator('[id="app-demo.netflix"]').count(), 0);
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('stevietvos.preferences')).data.startup), true);
   });
   await check('Gallery search supports empty results, favourites remain independent and viewer Back restores focus', async () => {
@@ -169,7 +178,7 @@ try {
     await page.getByRole('dialog').waitFor();
     await press(page, 'Escape');
     await focus(page, 'view-picture');
-    for (const id of ['today', 'sports', 'homeControl', 'memories', 'connect']) {
+    for (const id of ['homeControl', 'memories', 'connect']) {
       await click(page, 'nav-' + id);
       await click(page, 'integration-0');
       await text(page, ".status h2", "Unavailable");
@@ -232,7 +241,7 @@ try {
     });
     await page.goto(pathToFileURL(resolve(root, 'app/stevie.html')).href);
     await text(page, '.topline', 'Offline');
-    await text(page, 'main', 'Cinema');
+    await text(page, 'main', 'Netflix');
     await click(page, 'home-gallery');
     await click(page, 'picture-misty');
     await click(page, 'view-picture');
@@ -272,14 +281,16 @@ try {
     await open(page, '?simulateFailure=apps,sources');
     await text(page, 'main', 'Simulated apps failure');
     await click(page, 'retry-apps');
-    await text(page, 'main', 'Simulated apps failure');
+    await click(page, 'refresh-apps');
+    await text(page, '#refresh-apps', 'error');
     await click(page, 'nav-watch');
     await text(page, 'main', 'Simulated sources failure');
     await click(page, 'retry-sources');
-    await text(page, 'main', 'Simulated sources failure');
+    await click(page, 'refresh-inputs');
+    await text(page, '#refresh-inputs', 'error');
     await shot(page, 'watch-failure');
     await open(page, '?simulateFailure=launch,input');
-    await click(page, 'app-demo.music');
+    await click(page, 'app-demo.hbomax');
     await text(page, '.notice', 'Simulated launch failure');
     await click(page, 'home-hdmi');
     await text(page, '.notice', 'Simulated input failure');
@@ -288,7 +299,7 @@ try {
   await check('4K scales proportionally and preserves focus and scroll boundaries', async () => {
     page = await session({viewport: {width: 3840, height: 2160}, reducedMotion: 'reduce'});
     await open(page);
-    await text(page, 'main', 'Cinema');
+    await text(page, 'main', 'Netflix');
     await focus(page, 'home-hdmi');
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), '48px');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 3840);

@@ -7,8 +7,8 @@
 * { box-sizing: border-box; }
 
 body {
-  background: #101912;
-  color: #f6f0e2;
+  background: #141414;
+  color: #f4f0e8;
   font: 16px/1.5 Geist, sans-serif;
   margin: 0;
 }
@@ -19,7 +19,7 @@ main {
   margin: auto;
 }
 
-a { color: #dbe8b4; }
+a { color: #ece7de; }
 h1 { line-height: 1.15; }
 form:not([hidden]) { display: grid; }
 form > * { margin: .35rem 0; }
@@ -28,18 +28,18 @@ input, select, button {
   font: inherit;
   padding: .5rem;
   border-radius: .35rem;
-  border: 1px solid #97a98d;
-  color: #f6f0e2;
-  background: #25372a;
+  border: 1px solid #9a9a9a;
+  color: #f4f0e8;
+  background: #2d2d2d;
 }
 
 button:focus, input:focus, select:focus, a:focus {
-  outline: 3px solid #f2e8b5;
+  outline: 3px solid #f2eee4;
   outline-offset: 3px;
 }
 
 details {
-  border-top: 1px solid #546652;
+  border-top: 1px solid #595959;
   padding: .55rem 0;
 }
 
@@ -56,9 +56,9 @@ details button, details textarea, details select {
 details textarea {
   width: 100%;
   font: inherit;
-  background: #25372a;
-  color: #f6f0e2;
-  border: 1px solid #97a98d;
+  background: #2d2d2d;
+  color: #f4f0e8;
+  border: 1px solid #9a9a9a;
   border-radius: .35rem;
 }
 
@@ -96,7 +96,7 @@ details textarea {
 }
 
 body {
-  background: #141a16;
+  background: #171717;
 }
 
 main {
@@ -111,28 +111,27 @@ main {
   flex-direction: column;
   justify-content: flex-end;
   padding: 2rem 1.65rem 1.7rem;
-  background: linear-gradient(0deg, #121a15, rgba(18, 26, 21, .27)),
-    #283525 url('../assets/wallpapers/ridge.jpg') center 45%/cover;
+  background: #171717 url('../assets/stevie/scenes/curves.jpg') center / cover;
 }
 
 .companion-intro a {
   text-decoration: none;
-  font: 500 1.45rem/1 Newsreader, Georgia, serif;
-  color: #fff3d8;
+  font: 500 1.45rem/1 Geist, Arial, sans-serif;
+  color: #eeeeee;
   align-self: flex-start;
   margin-bottom: 1.7rem;
 }
 
 .companion-intro h1 {
   margin: 0 0 .45rem;
-  font: 450 clamp(2.45rem, 6vw, 4.7rem)/.92 Newsreader, Georgia, serif;
+  font: 450 clamp(2.45rem, 6vw, 4.7rem)/.92 Geist, Arial, sans-serif;
   letter-spacing: -.037em;
 }
 
 .companion-intro p {
   max-width: 26rem;
   margin: 0;
-  color: #eee5d2;
+  color: #e2e2e2;
   font-size: .94rem;
 }
 
@@ -141,13 +140,13 @@ main {
 }
 
 form > label {
-  color: #f7edda;
+  color: #eaeaea;
 }
 
 form > button[type="submit"] {
-  color: #202822;
+  color: #232323;
   font-weight: 650;
-  background: #efe4c9;
+  background: #dfdfdf;
 }
 
 .companion-workspace input:not([type="checkbox"]),
@@ -161,13 +160,13 @@ form > button[type="submit"] {
 }
 
 .companion-workspace details {
-  border-color: #445246;
+  border-color: #494949;
   margin: .65rem 0;
   padding-top: .7rem;
 }
 
 .companion-workspace summary {
-  color: #f7edda;
+  color: #eaeaea;
   font-weight: 570;
   cursor: pointer;
 }

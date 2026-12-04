@@ -28,8 +28,8 @@
   }
   providers.galleryFavourites = privateGallery('favourites', false);
   providers.galleryHistory = privateGallery('artHistory', true);
-  providers.today = {read: function () { return services.life.today(store.get(), c.online()); }};
-  providers.sports = {read: function () { return services.life.sports(store.get(), c.online()); }};
+  providers.today = {read: function () { return services.life.today(store.get(), c.online(), platform.configured); }};
+  providers.sports = {read: function () { return services.life.sports(store.get(), false); }};
   providers.memories = {read: function () { return services.life.memories(store.get(), memoryDate, selectedAlbum); }};
   providers.homeControl = {read: services.life.home};
   providers.connect = {read: services.connect};
@@ -39,7 +39,7 @@
   var history = [];
   var overlay = null, search = '', notice = store.problem(), operation = 0, pending = false;
   var focusMemory = {};
-  var shell, main, topline, modeLabel, time, banner, routeBody, selectedRoute;
+  var shell, main, atmosphere, topline, modeLabel, time, banner, routeBody, selectedRoute;
   var clockMinute, displayedMode;
   var c = {
     platform: platform, device: device, prefs: store.get, go: go, back: back,
@@ -107,8 +107,7 @@
       var navButton = R.button('nav-' + route[0], '', function (event) { select(route[0], event.detail === 0); });
       navButton.setAttribute('data-group', 'rail');
       navButton.setAttribute('aria-label', route[1]);
-      var glyph = R.node('span', 'glyph', route[2]);
-      glyph.setAttribute('aria-hidden', 'true');
+      var glyph = Stevie.icon(route[0], 'glyph symbol');
       nav.appendChild(R.append(navButton, glyph, R.node('span', 'nav-label', route[1])));
     });
     nav.appendChild(R.node('div', 'rail-footer nav-label', '↑ ↓ Browse · OK Select'));
@@ -119,12 +118,12 @@
     time = R.node('time');
     banner = R.node('div', 'notice', notice);
     banner.setAttribute('role', 'status');
-    var atmosphere = R.node('div', 'route-atmosphere');
+    atmosphere = R.node('div', 'route-atmosphere');
     atmosphere.setAttribute('aria-hidden', 'true');
     topline = R.append(R.node('div', 'topline'),
       R.append(R.node('div', 'header-identity'), R.node('span', 'header-brand', 'StevieTVOS'), modeLabel), time);
-    R.append(main, atmosphere, topline, banner);
-    root.appendChild(R.append(shell, nav, main));
+    R.append(main, topline, banner);
+    root.appendChild(R.append(shell, atmosphere, nav, main));
   }
   function render(preferred, previousScroll) {
     var active = activeId(), top = previousScroll === undefined ? main.scrollTop : current.scroll;
@@ -134,6 +133,31 @@
     if (root.getAttribute('data-motion') !== prefs.motion) root.setAttribute('data-motion', prefs.motion);
     var className = 'shell route-' + current.id + ' layout-' + prefs.layout;
     if (shell.className !== className) shell.className = className;
+    var scene = current.id;
+    var personal = '';
+    if (scene === 'today') {
+      var forecast = feed('today').data;
+      var weather = forecast && forecast.weather;
+      var condition = weather && weather.code;
+      var group = condition < 2 ? 'clear' : condition < 4 ? 'cloud' :
+        condition < 50 || condition >= 70 && condition < 80 || condition === 85 || condition === 86 ? 'mist' : 'storm';
+      // For missing data, use an unlabelled cloud plate without claiming local conditions.
+      scene += '-' + (typeof condition === 'number' ? group + (weather.night ? '-night' : '') : 'cloud');
+    } else if (scene === 'memories' && prefs.memoryBackdrop) {
+      var album = feed('memories').data;
+      var photos = album && album.photos && album.photos.Albums;
+      var cover = photos && photos[0];
+      if (cover && /^blob:/.test(cover.image)) personal = 'url("' + cover.image + '")';
+    }
+    if (atmosphere.getAttribute('data-scene') !== scene) atmosphere.setAttribute('data-scene', scene);
+    if (atmosphere.style.backgroundImage !== personal) atmosphere.style.backgroundImage = personal;
+    if (atmosphere.classList.contains('personal-scene') !== Boolean(personal)) {
+      atmosphere.classList.toggle('personal-scene', Boolean(personal));
+    }
+
+    var sportButton = document.getElementById('nav-sports');
+    var showSports = prefs.sportsEnabled && (prefs.sportTeam);
+    if (sportButton.hidden === Boolean(showSports)) sportButton.hidden = !showSports;
     var routeButton = document.getElementById('nav-' + current.id);
     if (selectedRoute !== routeButton) {
       if (selectedRoute) selectedRoute.removeAttribute('aria-current');
@@ -273,7 +297,7 @@
   }
   function dock() {
     var prefs = store.get(), apps = device.apps.data;
-    if (!prefs.dockConfigured) return apps.slice(0, 4);
+    if (!prefs.dockConfigured) return apps.slice(0, 8);
     return prefs.dock.map(function (id) {
       return apps.filter(function (app) { return app.appId === id; })[0];
     }).filter(Boolean);
@@ -673,6 +697,7 @@
       clock();
       runRotation();
       if (platform.mode === 'tizen' && !overlay && (current.id === 'watch' || current.id === 'home')) {
+        loadDevice('apps');
         loadDevice('sources');
       }
     } else if (audio) { stopAudio(); render(); }

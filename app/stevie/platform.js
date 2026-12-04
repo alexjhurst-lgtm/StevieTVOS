@@ -1,13 +1,12 @@
 (function () {
   'use strict';
-  function simulated(faults) {
+  function simulated(faults, configured) {
     var active = null;
     var apps = [
-      {appId: 'demo.cinema', name: 'Cinema', glyph: 'C'},
-      {appId: 'demo.music', name: 'Music', glyph: 'M'},
-      {appId: 'demo.video', name: 'Video', glyph: 'V'},
-      {appId: 'demo.library', name: 'Library', glyph: 'L'}
-    ];
+      ['netflix', 'Netflix'], ['hbomax', 'HBO Max'], ['disneyplus', 'Disney+'],
+      ['primevideo', 'Prime Video'], ['appletv', 'Apple TV'], ['youtube', 'YouTube'],
+      ['bbciplayer', 'BBC iPlayer'], ['itvx', 'ITVX']
+    ].map(function (entry) { return {appId: 'demo.' + entry[0], name: entry[1], brand: entry[0]}; });
     function reply(operation, callback, value) {
       var failed = faults.indexOf(operation) >= 0;
       setTimeout(function () {
@@ -16,12 +15,14 @@
       return !failed;
     }
     return {
-      mode: 'simulator',
+      mode: 'simulator', configured: configured === true,
       capabilities: Stevie.capabilities.detect(null),
       apps: function (done) { reply('apps', done, apps.slice()); },
       sources: function (done) {
         reply('sources', done, [1, 2, 3].map(function (number) {
-          return {number: number, name: 'HDMI ' + number, connected: number < 3, active: active === number};
+          return {number: number, name: 'HDMI ' + number, connected: number < 3, active: active === number,
+            demoName: configured && {2: 'PlayStation 5', 3: 'Media player'}[number],
+            demoIcon: configured && {2: 'console', 3: 'player'}[number]};
         }));
       },
       launchApp: function (id, done) { reply('launch', done); },
@@ -35,7 +36,7 @@
     var tv = host.location.protocol === 'file:' && host.tizen;
     if (!tv) {
       var query = host.location.search.match(/[?&]simulateFailure=([a-z,]+)/);
-      return simulated(query ? query[1].split(',') : []);
+      return simulated(query ? query[1].split(',') : [], /[?&]demo=1(?:&|$)/.test(host.location.search));
     }
     return {
       mode: 'tizen',
