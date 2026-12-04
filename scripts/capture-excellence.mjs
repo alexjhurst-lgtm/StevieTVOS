@@ -16,6 +16,14 @@ async function capture(page, name) {
     await document.fonts.ready;
     const images = [...document.images].filter(image => image.getBoundingClientRect().top < innerHeight && image.src);
     await Promise.all(images.map(image => image.decode().catch(() => {})));
+    const backdrop = document.querySelector('.route-atmosphere');
+    const background = backdrop && getComputedStyle(backdrop).backgroundImage;
+    const texture = background && /^url\("([^"]+)"\)$/.exec(background);
+    if (texture) {
+      const image = new Image();
+      image.src = texture[1];
+      await image.decode();
+    }
   });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), page.viewportSize().width);
   assert.equal(await page.evaluate(() => {

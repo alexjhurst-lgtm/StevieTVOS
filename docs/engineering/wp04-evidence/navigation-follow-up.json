@@ -1,0 +1,2018 @@
+{
+  "source": {
+    "rc1": "6a016a9",
+    "original_rc2": "f2ae498",
+    "optimised_rc2": "WP04 navigation follow-up on PR #5"
+  },
+  "notes": "Chrome trace runs are separate from the untraced benchmarks. Each metric sums event durations starting within a measured route window, then summarises those 80 windows. Thread work can overlap or extend beyond a window. These metrics are not additive wall time.",
+  "trace4k4x": {
+    "rc1": {
+      "all_routes": {
+        "EventDispatch": {
+          "medianMs": 19.55,
+          "p95Ms": 40.4
+        },
+        "UpdateLayoutTree": {
+          "medianMs": 2.13,
+          "p95Ms": 5.12
+        },
+        "Layout": {
+          "medianMs": 5.03,
+          "p95Ms": 14.66
+        },
+        "PrePaint": {
+          "medianMs": 0.78,
+          "p95Ms": 1.49
+        },
+        "Paint": {
+          "medianMs": 2.09,
+          "p95Ms": 4.33
+        },
+        "RasterTask": {
+          "medianMs": 2.35,
+          "p95Ms": 22.4
+        },
+        "Decode Image": {
+          "medianMs": 0.0,
+          "p95Ms": 9.87
+        },
+        "ImageDecodeTask": {
+          "medianMs": 0.0,
+          "p95Ms": 10.18
+        },
+        "Layerize": {
+          "medianMs": 0.06,
+          "p95Ms": 0.93
+        },
+        "MajorGC": {
+          "medianMs": 0.0,
+          "p95Ms": 0
+        }
+      },
+      "by_route": {
+        "ambient": {
+          "EventDispatch": {
+            "medianMs": 17.37,
+            "p95Ms": 41.2
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 1.95,
+            "p95Ms": 3.96
+          },
+          "Layout": {
+            "medianMs": 3.68,
+            "p95Ms": 13.68
+          },
+          "PrePaint": {
+            "medianMs": 0.76,
+            "p95Ms": 1.31
+          },
+          "Paint": {
+            "medianMs": 2.65,
+            "p95Ms": 4.15
+          },
+          "RasterTask": {
+            "medianMs": 11.4,
+            "p95Ms": 15.92
+          },
+          "Decode Image": {
+            "medianMs": 0.0,
+            "p95Ms": 31.67
+          },
+          "ImageDecodeTask": {
+            "medianMs": 0.11,
+            "p95Ms": 32.56
+          },
+          "Layerize": {
+            "medianMs": 0.08,
+            "p95Ms": 0.98
+          }
+        },
+        "connect": {
+          "EventDispatch": {
+            "medianMs": 26.78,
+            "p95Ms": 33.74
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 2.74,
+            "p95Ms": 6.34
+          },
+          "Layout": {
+            "medianMs": 8.75,
+            "p95Ms": 13.77
+          },
+          "PrePaint": {
+            "medianMs": 0.44,
+            "p95Ms": 1.41
+          },
+          "Paint": {
+            "medianMs": 1.13,
+            "p95Ms": 2.58
+          },
+          "RasterTask": {
+            "medianMs": 1.76,
+            "p95Ms": 2.36
+          },
+          "Layerize": {
+            "medianMs": 0.05,
+            "p95Ms": 0.89
+          }
+        },
+        "gallery": {
+          "EventDispatch": {
+            "medianMs": 20.91,
+            "p95Ms": 32.63
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 1.99,
+            "p95Ms": 6.56
+          },
+          "Layout": {
+            "medianMs": 4.47,
+            "p95Ms": 10.99
+          },
+          "PrePaint": {
+            "medianMs": 1.03,
+            "p95Ms": 1.9
+          },
+          "Paint": {
+            "medianMs": 3.65,
+            "p95Ms": 5.96
+          },
+          "RasterTask": {
+            "medianMs": 17.18,
+            "p95Ms": 25.88
+          },
+          "Decode Image": {
+            "medianMs": 0.0,
+            "p95Ms": 25.66
+          },
+          "ImageDecodeTask": {
+            "medianMs": 0.14,
+            "p95Ms": 28.44
+          },
+          "Layerize": {
+            "medianMs": 0.71,
+            "p95Ms": 1.01
+          },
+          "MajorGC": {
+            "medianMs": 0.0,
+            "p95Ms": 7.03
+          }
+        },
+        "home": {
+          "EventDispatch": {
+            "medianMs": 16.91,
+            "p95Ms": 23.65
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 2.13,
+            "p95Ms": 2.64
+          },
+          "Layout": {
+            "medianMs": 4.64,
+            "p95Ms": 7.68
+          },
+          "PrePaint": {
+            "medianMs": 0.74,
+            "p95Ms": 3.84
+          },
+          "Paint": {
+            "medianMs": 2.42,
+            "p95Ms": 3.21
+          },
+          "RasterTask": {
+            "medianMs": 21.32,
+            "p95Ms": 29.21
+          },
+          "ImageDecodeTask": {
+            "medianMs": 0.04,
+            "p95Ms": 0.05
+          },
+          "Layerize": {
+            "medianMs": 0.06,
+            "p95Ms": 0.5
+          }
+        },
+        "homeControl": {
+          "EventDispatch": {
+            "medianMs": 28.41,
+            "p95Ms": 48.2
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 3.42,
+            "p95Ms": 5.12
+          },
+          "Layout": {
+            "medianMs": 9.6,
+            "p95Ms": 19.57
+          },
+          "PrePaint": {
+            "medianMs": 0.54,
+            "p95Ms": 1.06
+          },
+          "Paint": {
+            "medianMs": 1.74,
+            "p95Ms": 3.04
+          },
+          "RasterTask": {
+            "medianMs": 2.01,
+            "p95Ms": 2.69
+          },
+          "Layerize": {
+            "medianMs": 0.05,
+            "p95Ms": 0.55
+          }
+        },
+        "memories": {
+          "EventDispatch": {
+            "medianMs": 16.43,
+            "p95Ms": 50.39
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 1.78,
+            "p95Ms": 5.06
+          },
+          "Layout": {
+            "medianMs": 3.67,
+            "p95Ms": 18.67
+          },
+          "PrePaint": {
+            "medianMs": 0.73,
+            "p95Ms": 2.09
+          },
+          "Paint": {
+            "medianMs": 0.95,
+            "p95Ms": 6.1
+          },
+          "RasterTask": {
+            "medianMs": 2.41,
+            "p95Ms": 24.2
+          },
+          "Decode Image": {
+            "medianMs": 0.0,
+            "p95Ms": 30.03
+          },
+          "ImageDecodeTask": {
+            "medianMs": 0.0,
+            "p95Ms": 30.64
+          },
+          "Layerize": {
+            "medianMs": 0.05,
+            "p95Ms": 0.67
+          }
+        },
+        "settings": {
+          "EventDispatch": {
+            "medianMs": 15.7,
+            "p95Ms": 24.79
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 1.15,
+            "p95Ms": 2.19
+          },
+          "Layout": {
+            "medianMs": 4.25,
+            "p95Ms": 6.31
+          },
+          "PrePaint": {
+            "medianMs": 0.64,
+            "p95Ms": 1.6
+          },
+          "Paint": {
+            "medianMs": 1.78,
+            "p95Ms": 3.35
+          },
+          "RasterTask": {
+            "medianMs": 2.4,
+            "p95Ms": 3.77
+          },
+          "Layerize": {
+            "medianMs": 0.06,
+            "p95Ms": 0.87
+          }
+        },
+        "sports": {
+          "EventDispatch": {
+            "medianMs": 18.04,
+            "p95Ms": 44.75
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 1.93,
+            "p95Ms": 3.77
+          },
+          "Layout": {
+            "medianMs": 3.3,
+            "p95Ms": 18.01
+          },
+          "PrePaint": {
+            "medianMs": 0.92,
+            "p95Ms": 1.07
+          },
+          "Paint": {
+            "medianMs": 2.08,
+            "p95Ms": 2.99
+          },
+          "RasterTask": {
+            "medianMs": 2.01,
+            "p95Ms": 5.86
+          },
+          "Layerize": {
+            "medianMs": 0.06,
+            "p95Ms": 0.63
+          }
+        },
+        "today": {
+          "EventDispatch": {
+            "medianMs": 30.32,
+            "p95Ms": 38.83
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 2.55,
+            "p95Ms": 3.67
+          },
+          "Layout": {
+            "medianMs": 9.98,
+            "p95Ms": 13.49
+          },
+          "PrePaint": {
+            "medianMs": 0.74,
+            "p95Ms": 1.18
+          },
+          "Paint": {
+            "medianMs": 2.28,
+            "p95Ms": 13.22
+          },
+          "RasterTask": {
+            "medianMs": 0.21,
+            "p95Ms": 9.62
+          },
+          "Decode Image": {
+            "medianMs": 0.0,
+            "p95Ms": 9.87
+          },
+          "ImageDecodeTask": {
+            "medianMs": 0.0,
+            "p95Ms": 10.18
+          },
+          "Layerize": {
+            "medianMs": 0.06,
+            "p95Ms": 0.71
+          }
+        },
+        "watch": {
+          "EventDispatch": {
+            "medianMs": 22.92,
+            "p95Ms": 31.68
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 2.53,
+            "p95Ms": 8.76
+          },
+          "Layout": {
+            "medianMs": 5.24,
+            "p95Ms": 7.84
+          },
+          "PrePaint": {
+            "medianMs": 0.67,
+            "p95Ms": 1.02
+          },
+          "Paint": {
+            "medianMs": 1.83,
+            "p95Ms": 2.88
+          },
+          "RasterTask": {
+            "medianMs": 2.07,
+            "p95Ms": 39.36
+          },
+          "ImageDecodeTask": {
+            "medianMs": 0.0,
+            "p95Ms": 0.11
+          },
+          "Layerize": {
+            "medianMs": 0.06,
+            "p95Ms": 1.47
+          }
+        }
+      }
+    },
+    "original_rc2": {
+      "all_routes": {
+        "EventDispatch": {
+          "medianMs": 10.61,
+          "p95Ms": 23.69
+        },
+        "UpdateLayoutTree": {
+          "medianMs": 2.27,
+          "p95Ms": 4.85
+        },
+        "Layout": {
+          "medianMs": 2.0,
+          "p95Ms": 4.74
+        },
+        "PrePaint": {
+          "medianMs": 0.78,
+          "p95Ms": 1.66
+        },
+        "Paint": {
+          "medianMs": 2.19,
+          "p95Ms": 4.48
+        },
+        "RasterTask": {
+          "medianMs": 26.99,
+          "p95Ms": 65.5
+        },
+        "Decode Image": {
+          "medianMs": 0.0,
+          "p95Ms": 0
+        },
+        "ImageDecodeTask": {
+          "medianMs": 0.0,
+          "p95Ms": 0.1
+        },
+        "Layerize": {
+          "medianMs": 0.08,
+          "p95Ms": 0.9
+        },
+        "MajorGC": {
+          "medianMs": 0.0,
+          "p95Ms": 0
+        }
+      },
+      "by_route": {
+        "ambient": {
+          "EventDispatch": {
+            "medianMs": 11.84,
+            "p95Ms": 17.7
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 2.68,
+            "p95Ms": 4.85
+          },
+          "Layout": {
+            "medianMs": 1.51,
+            "p95Ms": 3.22
+          },
+          "PrePaint": {
+            "medianMs": 0.85,
+            "p95Ms": 1.51
+          },
+          "Paint": {
+            "medianMs": 2.8,
+            "p95Ms": 3.53
+          },
+          "RasterTask": {
+            "medianMs": 16.01,
+            "p95Ms": 23.22
+          },
+          "ImageDecodeTask": {
+            "medianMs": 0.09,
+            "p95Ms": 0.14
+          },
+          "Layerize": {
+            "medianMs": 0.09,
+            "p95Ms": 0.92
+          }
+        },
+        "connect": {
+          "EventDispatch": {
+            "medianMs": 9.98,
+            "p95Ms": 15.88
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 1.92,
+            "p95Ms": 3.83
+          },
+          "Layout": {
+            "medianMs": 2.02,
+            "p95Ms": 4.08
+          },
+          "PrePaint": {
+            "medianMs": 0.45,
+            "p95Ms": 1.0
+          },
+          "Paint": {
+            "medianMs": 2.15,
+            "p95Ms": 4.48
+          },
+          "RasterTask": {
+            "medianMs": 27.47,
+            "p95Ms": 61.41
+          },
+          "Layerize": {
+            "medianMs": 0.05,
+            "p95Ms": 0.92
+          }
+        },
+        "gallery": {
+          "EventDispatch": {
+            "medianMs": 16.48,
+            "p95Ms": 27.86
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 3.28,
+            "p95Ms": 6.32
+          },
+          "Layout": {
+            "medianMs": 3.46,
+            "p95Ms": 4.74
+          },
+          "PrePaint": {
+            "medianMs": 1.28,
+            "p95Ms": 1.99
+          },
+          "Paint": {
+            "medianMs": 3.82,
+            "p95Ms": 5.67
+          },
+          "RasterTask": {
+            "medianMs": 15.25,
+            "p95Ms": 29.23
+          },
+          "ImageDecodeTask": {
+            "medianMs": 0.09,
+            "p95Ms": 0.11
+          },
+          "Layerize": {
+            "medianMs": 0.6,
+            "p95Ms": 0.96
+          }
+        },
+        "home": {
+          "EventDispatch": {
+            "medianMs": 10.27,
+            "p95Ms": 19.55
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 2.52,
+            "p95Ms": 4.05
+          },
+          "Layout": {
+            "medianMs": 2.03,
+            "p95Ms": 6.03
+          },
+          "PrePaint": {
+            "medianMs": 0.72,
+            "p95Ms": 1.16
+          },
+          "Paint": {
+            "medianMs": 2.41,
+            "p95Ms": 11.31
+          },
+          "RasterTask": {
+            "medianMs": 64.79,
+            "p95Ms": 83.03
+          },
+          "ImageDecodeTask": {
+            "medianMs": 0.06,
+            "p95Ms": 0.08
+          },
+          "Layerize": {
+            "medianMs": 0.21,
+            "p95Ms": 0.77
+          }
+        },
+        "homeControl": {
+          "EventDispatch": {
+            "medianMs": 9.11,
+            "p95Ms": 19.18
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 2.26,
+            "p95Ms": 4.77
+          },
+          "Layout": {
+            "medianMs": 1.73,
+            "p95Ms": 6.5
+          },
+          "PrePaint": {
+            "medianMs": 0.89,
+            "p95Ms": 1.14
+          },
+          "Paint": {
+            "medianMs": 1.69,
+            "p95Ms": 3.07
+          },
+          "RasterTask": {
+            "medianMs": 27.92,
+            "p95Ms": 75.97
+          },
+          "Layerize": {
+            "medianMs": 0.05,
+            "p95Ms": 0.64
+          }
+        },
+        "memories": {
+          "EventDispatch": {
+            "medianMs": 9.72,
+            "p95Ms": 23.87
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 1.69,
+            "p95Ms": 6.06
+          },
+          "Layout": {
+            "medianMs": 2.0,
+            "p95Ms": 3.94
+          },
+          "PrePaint": {
+            "medianMs": 0.78,
+            "p95Ms": 2.21
+          },
+          "Paint": {
+            "medianMs": 2.04,
+            "p95Ms": 2.26
+          },
+          "RasterTask": {
+            "medianMs": 33.73,
+            "p95Ms": 49.41
+          },
+          "ImageDecodeTask": {
+            "medianMs": 0.0,
+            "p95Ms": 0.08
+          },
+          "Layerize": {
+            "medianMs": 0.28,
+            "p95Ms": 0.9
+          }
+        },
+        "settings": {
+          "EventDispatch": {
+            "medianMs": 10.26,
+            "p95Ms": 13.81
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 2.26,
+            "p95Ms": 3.07
+          },
+          "Layout": {
+            "medianMs": 1.98,
+            "p95Ms": 3.01
+          },
+          "PrePaint": {
+            "medianMs": 0.74,
+            "p95Ms": 2.7
+          },
+          "Paint": {
+            "medianMs": 2.31,
+            "p95Ms": 2.79
+          },
+          "RasterTask": {
+            "medianMs": 2.1,
+            "p95Ms": 29.79
+          },
+          "Layerize": {
+            "medianMs": 0.05,
+            "p95Ms": 0.37
+          }
+        },
+        "sports": {
+          "EventDispatch": {
+            "medianMs": 9.3,
+            "p95Ms": 19.94
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 1.88,
+            "p95Ms": 4.85
+          },
+          "Layout": {
+            "medianMs": 1.88,
+            "p95Ms": 4.45
+          },
+          "PrePaint": {
+            "medianMs": 0.73,
+            "p95Ms": 0.98
+          },
+          "Paint": {
+            "medianMs": 1.86,
+            "p95Ms": 2.88
+          },
+          "RasterTask": {
+            "medianMs": 27.28,
+            "p95Ms": 30.47
+          },
+          "Layerize": {
+            "medianMs": 0.06,
+            "p95Ms": 0.7
+          }
+        },
+        "today": {
+          "EventDispatch": {
+            "medianMs": 10.11,
+            "p95Ms": 27.18
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 1.9,
+            "p95Ms": 3.62
+          },
+          "Layout": {
+            "medianMs": 1.5,
+            "p95Ms": 5.6
+          },
+          "PrePaint": {
+            "medianMs": 0.72,
+            "p95Ms": 2.36
+          },
+          "Paint": {
+            "medianMs": 1.43,
+            "p95Ms": 2.31
+          },
+          "RasterTask": {
+            "medianMs": 31.47,
+            "p95Ms": 56.23
+          },
+          "Decode Image": {
+            "medianMs": 0.0,
+            "p95Ms": 40.28
+          },
+          "ImageDecodeTask": {
+            "medianMs": 0.0,
+            "p95Ms": 40.7
+          },
+          "Layerize": {
+            "medianMs": 0.06,
+            "p95Ms": 0.09
+          },
+          "MajorGC": {
+            "medianMs": 0.0,
+            "p95Ms": 7.04
+          }
+        },
+        "watch": {
+          "EventDispatch": {
+            "medianMs": 13.79,
+            "p95Ms": 31.78
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 2.99,
+            "p95Ms": 13.58
+          },
+          "Layout": {
+            "medianMs": 2.77,
+            "p95Ms": 5.62
+          },
+          "PrePaint": {
+            "medianMs": 0.87,
+            "p95Ms": 1.0
+          },
+          "Paint": {
+            "medianMs": 1.92,
+            "p95Ms": 4.19
+          },
+          "RasterTask": {
+            "medianMs": 4.75,
+            "p95Ms": 5.01
+          },
+          "Layerize": {
+            "medianMs": 0.44,
+            "p95Ms": 0.95
+          }
+        }
+      }
+    },
+    "optimised_rc2": {
+      "all_routes": {
+        "EventDispatch": {
+          "medianMs": 2.25,
+          "p95Ms": 6.09
+        },
+        "UpdateLayoutTree": {
+          "medianMs": 2.27,
+          "p95Ms": 3.91
+        },
+        "Layout": {
+          "medianMs": 1.59,
+          "p95Ms": 2.58
+        },
+        "PrePaint": {
+          "medianMs": 0.73,
+          "p95Ms": 1.27
+        },
+        "Paint": {
+          "medianMs": 2.06,
+          "p95Ms": 4.19
+        },
+        "RasterTask": {
+          "medianMs": 9.87,
+          "p95Ms": 30.95
+        },
+        "Decode Image": {
+          "medianMs": 0.0,
+          "p95Ms": 0
+        },
+        "ImageDecodeTask": {
+          "medianMs": 0.03,
+          "p95Ms": 0.11
+        },
+        "Layerize": {
+          "medianMs": 0.07,
+          "p95Ms": 0.9
+        },
+        "MajorGC": {
+          "medianMs": 0.0,
+          "p95Ms": 0
+        }
+      },
+      "by_route": {
+        "ambient": {
+          "EventDispatch": {
+            "medianMs": 2.63,
+            "p95Ms": 4.24
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 2.05,
+            "p95Ms": 6.94
+          },
+          "Layout": {
+            "medianMs": 1.34,
+            "p95Ms": 2.39
+          },
+          "PrePaint": {
+            "medianMs": 0.87,
+            "p95Ms": 1.27
+          },
+          "Paint": {
+            "medianMs": 2.93,
+            "p95Ms": 3.75
+          },
+          "RasterTask": {
+            "medianMs": 16.66,
+            "p95Ms": 17.63
+          },
+          "ImageDecodeTask": {
+            "medianMs": 0.07,
+            "p95Ms": 0.1
+          },
+          "Layerize": {
+            "medianMs": 0.31,
+            "p95Ms": 0.93
+          }
+        },
+        "connect": {
+          "EventDispatch": {
+            "medianMs": 1.83,
+            "p95Ms": 6.74
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 1.81,
+            "p95Ms": 3.6
+          },
+          "Layout": {
+            "medianMs": 1.35,
+            "p95Ms": 2.26
+          },
+          "PrePaint": {
+            "medianMs": 0.67,
+            "p95Ms": 1.14
+          },
+          "Paint": {
+            "medianMs": 1.44,
+            "p95Ms": 2.47
+          },
+          "RasterTask": {
+            "medianMs": 22.88,
+            "p95Ms": 38.36
+          },
+          "ImageDecodeTask": {
+            "medianMs": 0.05,
+            "p95Ms": 0.08
+          },
+          "Layerize": {
+            "medianMs": 0.06,
+            "p95Ms": 0.95
+          }
+        },
+        "gallery": {
+          "EventDispatch": {
+            "medianMs": 4.46,
+            "p95Ms": 6.7
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 3.03,
+            "p95Ms": 3.91
+          },
+          "Layout": {
+            "medianMs": 1.75,
+            "p95Ms": 4.09
+          },
+          "PrePaint": {
+            "medianMs": 1.08,
+            "p95Ms": 1.46
+          },
+          "Paint": {
+            "medianMs": 3.88,
+            "p95Ms": 5.02
+          },
+          "RasterTask": {
+            "medianMs": 14.75,
+            "p95Ms": 22.58
+          },
+          "ImageDecodeTask": {
+            "medianMs": 0.05,
+            "p95Ms": 0.33
+          },
+          "Layerize": {
+            "medianMs": 0.58,
+            "p95Ms": 0.96
+          },
+          "MajorGC": {
+            "medianMs": 0.0,
+            "p95Ms": 7.97
+          }
+        },
+        "home": {
+          "EventDispatch": {
+            "medianMs": 2.07,
+            "p95Ms": 2.74
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 2.81,
+            "p95Ms": 3.47
+          },
+          "Layout": {
+            "medianMs": 1.92,
+            "p95Ms": 2.65
+          },
+          "PrePaint": {
+            "medianMs": 0.88,
+            "p95Ms": 1.27
+          },
+          "Paint": {
+            "medianMs": 2.21,
+            "p95Ms": 4.11
+          },
+          "RasterTask": {
+            "medianMs": 17.91,
+            "p95Ms": 26.09
+          },
+          "ImageDecodeTask": {
+            "medianMs": 0.04,
+            "p95Ms": 0.05
+          },
+          "Layerize": {
+            "medianMs": 0.07,
+            "p95Ms": 0.87
+          }
+        },
+        "homeControl": {
+          "EventDispatch": {
+            "medianMs": 2.03,
+            "p95Ms": 2.3
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 2.21,
+            "p95Ms": 20.44
+          },
+          "Layout": {
+            "medianMs": 0.98,
+            "p95Ms": 1.8
+          },
+          "PrePaint": {
+            "medianMs": 0.09,
+            "p95Ms": 0.51
+          },
+          "Paint": {
+            "medianMs": 1.08,
+            "p95Ms": 2.23
+          },
+          "RasterTask": {
+            "medianMs": 8.49,
+            "p95Ms": 9.09
+          },
+          "ImageDecodeTask": {
+            "medianMs": 0.03,
+            "p95Ms": 0.05
+          },
+          "Layerize": {
+            "medianMs": 0.05,
+            "p95Ms": 0.39
+          }
+        },
+        "memories": {
+          "EventDispatch": {
+            "medianMs": 1.97,
+            "p95Ms": 3.27
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 2.03,
+            "p95Ms": 3.31
+          },
+          "Layout": {
+            "medianMs": 1.24,
+            "p95Ms": 2.03
+          },
+          "PrePaint": {
+            "medianMs": 0.33,
+            "p95Ms": 1.07
+          },
+          "Paint": {
+            "medianMs": 2.03,
+            "p95Ms": 2.69
+          },
+          "RasterTask": {
+            "medianMs": 0.62,
+            "p95Ms": 36.48
+          },
+          "ImageDecodeTask": {
+            "medianMs": 0.02,
+            "p95Ms": 0.09
+          },
+          "Layerize": {
+            "medianMs": 0.06,
+            "p95Ms": 0.56
+          }
+        },
+        "settings": {
+          "EventDispatch": {
+            "medianMs": 1.94,
+            "p95Ms": 3.07
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 2.71,
+            "p95Ms": 3.27
+          },
+          "Layout": {
+            "medianMs": 1.47,
+            "p95Ms": 2.13
+          },
+          "PrePaint": {
+            "medianMs": 0.65,
+            "p95Ms": 1.03
+          },
+          "Paint": {
+            "medianMs": 1.79,
+            "p95Ms": 2.64
+          },
+          "RasterTask": {
+            "medianMs": 2.17,
+            "p95Ms": 2.5
+          },
+          "Layerize": {
+            "medianMs": 0.28,
+            "p95Ms": 0.97
+          }
+        },
+        "sports": {
+          "EventDispatch": {
+            "medianMs": 2.09,
+            "p95Ms": 3.59
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 1.95,
+            "p95Ms": 2.86
+          },
+          "Layout": {
+            "medianMs": 1.63,
+            "p95Ms": 1.78
+          },
+          "PrePaint": {
+            "medianMs": 0.83,
+            "p95Ms": 0.96
+          },
+          "Paint": {
+            "medianMs": 1.57,
+            "p95Ms": 21.53
+          },
+          "RasterTask": {
+            "medianMs": 10.31,
+            "p95Ms": 29.81
+          },
+          "ImageDecodeTask": {
+            "medianMs": 0.03,
+            "p95Ms": 0.1
+          },
+          "Layerize": {
+            "medianMs": 0.05,
+            "p95Ms": 0.67
+          }
+        },
+        "today": {
+          "EventDispatch": {
+            "medianMs": 2.63,
+            "p95Ms": 3.72
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 2.43,
+            "p95Ms": 3.57
+          },
+          "Layout": {
+            "medianMs": 1.68,
+            "p95Ms": 6.15
+          },
+          "PrePaint": {
+            "medianMs": 0.23,
+            "p95Ms": 0.94
+          },
+          "Paint": {
+            "medianMs": 1.98,
+            "p95Ms": 3.26
+          },
+          "RasterTask": {
+            "medianMs": 23.04,
+            "p95Ms": 67.65
+          },
+          "Decode Image": {
+            "medianMs": 0.0,
+            "p95Ms": 39.79
+          },
+          "ImageDecodeTask": {
+            "medianMs": 0.08,
+            "p95Ms": 40.26
+          },
+          "Layerize": {
+            "medianMs": 0.07,
+            "p95Ms": 0.74
+          }
+        },
+        "watch": {
+          "EventDispatch": {
+            "medianMs": 3.68,
+            "p95Ms": 7.38
+          },
+          "UpdateLayoutTree": {
+            "medianMs": 2.72,
+            "p95Ms": 5.19
+          },
+          "Layout": {
+            "medianMs": 1.94,
+            "p95Ms": 4.46
+          },
+          "PrePaint": {
+            "medianMs": 0.66,
+            "p95Ms": 0.99
+          },
+          "Paint": {
+            "medianMs": 2.5,
+            "p95Ms": 3.38
+          },
+          "RasterTask": {
+            "medianMs": 4.61,
+            "p95Ms": 10.02
+          },
+          "ImageDecodeTask": {
+            "medianMs": 0.0,
+            "p95Ms": 0.02
+          },
+          "Layerize": {
+            "medianMs": 0.21,
+            "p95Ms": 0.77
+          }
+        }
+      }
+    }
+  },
+  "benchmarkRuns": {
+    "rc1": [
+      {
+        "browser": "156.0.8078.4",
+        "method": "Fresh context startup, then 80 D-pad route transitions and forced GC. Loopback public assets; external requests blocked.",
+        "cases": [
+          {
+            "width": 1920,
+            "height": 1080,
+            "cpuThrottle": 1,
+            "readyMs": 262.2,
+            "routeMedianMs": 31.2,
+            "routeP95Ms": 34.8,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 194
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 194
+            },
+            "catalogueReadyMs": 119,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 259
+            }
+          },
+          {
+            "width": 1920,
+            "height": 1080,
+            "cpuThrottle": 4,
+            "readyMs": 344.2,
+            "routeMedianMs": 30.4,
+            "routeP95Ms": 32.8,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 194
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 194
+            },
+            "catalogueReadyMs": 195.5,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 259
+            }
+          },
+          {
+            "width": 3840,
+            "height": 2160,
+            "cpuThrottle": 1,
+            "readyMs": 291.6,
+            "routeMedianMs": 31.5,
+            "routeP95Ms": 47.7,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 194
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 194
+            },
+            "catalogueReadyMs": 113,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 259
+            }
+          },
+          {
+            "width": 3840,
+            "height": 2160,
+            "cpuThrottle": 4,
+            "readyMs": 427.5,
+            "routeMedianMs": 28.7,
+            "routeP95Ms": 49.4,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 194
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 194
+            },
+            "catalogueReadyMs": 242.1,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 259
+            }
+          }
+        ]
+      },
+      {
+        "browser": "156.0.8078.4",
+        "method": "Fresh context startup, then 80 D-pad route transitions and forced GC. Loopback public assets; external requests blocked.",
+        "cases": [
+          {
+            "width": 1920,
+            "height": 1080,
+            "cpuThrottle": 1,
+            "readyMs": 275.4,
+            "routeMedianMs": 31.4,
+            "routeP95Ms": 31.9,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 194
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 194
+            },
+            "catalogueReadyMs": 83.3,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 199
+            }
+          },
+          {
+            "width": 1920,
+            "height": 1080,
+            "cpuThrottle": 4,
+            "readyMs": 348.4,
+            "routeMedianMs": 30.1,
+            "routeP95Ms": 37.8,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 194
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 194
+            },
+            "catalogueReadyMs": 206.3,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 259
+            }
+          },
+          {
+            "width": 3840,
+            "height": 2160,
+            "cpuThrottle": 1,
+            "readyMs": 247.1,
+            "routeMedianMs": 31.2,
+            "routeP95Ms": 42.9,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 194
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 194
+            },
+            "catalogueReadyMs": 139.2,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 259
+            }
+          },
+          {
+            "width": 3840,
+            "height": 2160,
+            "cpuThrottle": 4,
+            "readyMs": 387.7,
+            "routeMedianMs": 29.7,
+            "routeP95Ms": 44,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 194
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 194
+            },
+            "catalogueReadyMs": 248.9,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 259
+            }
+          }
+        ]
+      },
+      {
+        "browser": "156.0.8078.4",
+        "method": "Fresh context startup, then 80 D-pad route transitions and forced GC. Loopback public assets; external requests blocked.",
+        "cases": [
+          {
+            "width": 1920,
+            "height": 1080,
+            "cpuThrottle": 1,
+            "readyMs": 231.9,
+            "routeMedianMs": 31.3,
+            "routeP95Ms": 31.9,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 194
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 194
+            },
+            "catalogueReadyMs": 99.6,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 259
+            }
+          },
+          {
+            "width": 1920,
+            "height": 1080,
+            "cpuThrottle": 4,
+            "readyMs": 342,
+            "routeMedianMs": 30.6,
+            "routeP95Ms": 39.3,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 194
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 194
+            },
+            "catalogueReadyMs": 191,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 259
+            }
+          },
+          {
+            "width": 3840,
+            "height": 2160,
+            "cpuThrottle": 1,
+            "readyMs": 209,
+            "routeMedianMs": 31.4,
+            "routeP95Ms": 44.9,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 194
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 194
+            },
+            "catalogueReadyMs": 148.3,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 259
+            }
+          },
+          {
+            "width": 3840,
+            "height": 2160,
+            "cpuThrottle": 4,
+            "readyMs": 415.4,
+            "routeMedianMs": 28.7,
+            "routeP95Ms": 53.5,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 194
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 194
+            },
+            "catalogueReadyMs": 270.1,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 259
+            }
+          }
+        ]
+      }
+    ],
+    "original_rc2": [
+      {
+        "browser": "156.0.8078.4",
+        "method": "Fresh context startup, then 80 D-pad route transitions and forced GC. Loopback public assets; external requests blocked.",
+        "cases": [
+          {
+            "width": 1920,
+            "height": 1080,
+            "cpuThrottle": 1,
+            "readyMs": 305.8,
+            "routeMedianMs": 31.3,
+            "routeP95Ms": 38.7,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 189
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 189
+            },
+            "catalogueReadyMs": 108.8,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 322
+            }
+          },
+          {
+            "width": 1920,
+            "height": 1080,
+            "cpuThrottle": 4,
+            "readyMs": 431.6,
+            "routeMedianMs": 29.1,
+            "routeP95Ms": 44.5,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 195
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 189
+            },
+            "catalogueReadyMs": 289.1,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 322
+            }
+          },
+          {
+            "width": 3840,
+            "height": 2160,
+            "cpuThrottle": 1,
+            "readyMs": 323.5,
+            "routeMedianMs": 44.5,
+            "routeP95Ms": 84.3,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 189
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 189
+            },
+            "catalogueReadyMs": 135.1,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 322
+            }
+          },
+          {
+            "width": 3840,
+            "height": 2160,
+            "cpuThrottle": 4,
+            "readyMs": 387.7,
+            "routeMedianMs": 46.3,
+            "routeP95Ms": 85.2,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 189
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 189
+            },
+            "catalogueReadyMs": 288.2,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 322
+            }
+          }
+        ]
+      },
+      {
+        "browser": "156.0.8078.4",
+        "method": "Fresh context startup, then 80 D-pad route transitions and forced GC. Loopback public assets; external requests blocked.",
+        "cases": [
+          {
+            "width": 1920,
+            "height": 1080,
+            "cpuThrottle": 1,
+            "readyMs": 266.7,
+            "routeMedianMs": 30.8,
+            "routeP95Ms": 34,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 189
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 189
+            },
+            "catalogueReadyMs": 145.2,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 322
+            }
+          },
+          {
+            "width": 1920,
+            "height": 1080,
+            "cpuThrottle": 4,
+            "readyMs": 410,
+            "routeMedianMs": 28.4,
+            "routeP95Ms": 46.5,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 189
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 189
+            },
+            "catalogueReadyMs": 222.3,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 322
+            }
+          },
+          {
+            "width": 3840,
+            "height": 2160,
+            "cpuThrottle": 1,
+            "readyMs": 349.1,
+            "routeMedianMs": 44.3,
+            "routeP95Ms": 81.2,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 189
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 189
+            },
+            "catalogueReadyMs": 152.7,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 322
+            }
+          },
+          {
+            "width": 3840,
+            "height": 2160,
+            "cpuThrottle": 4,
+            "readyMs": 374.6,
+            "routeMedianMs": 46.5,
+            "routeP95Ms": 96.4,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 236
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 189
+            },
+            "catalogueReadyMs": 272,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 322
+            }
+          }
+        ]
+      },
+      {
+        "browser": "156.0.8078.4",
+        "method": "Fresh context startup, then 80 D-pad route transitions and forced GC. Loopback public assets; external requests blocked.",
+        "cases": [
+          {
+            "width": 1920,
+            "height": 1080,
+            "cpuThrottle": 1,
+            "readyMs": 275.9,
+            "routeMedianMs": 31.1,
+            "routeP95Ms": 32.9,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 189
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 189
+            },
+            "catalogueReadyMs": 136.5,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 322
+            }
+          },
+          {
+            "width": 1920,
+            "height": 1080,
+            "cpuThrottle": 4,
+            "readyMs": 406.9,
+            "routeMedianMs": 28.7,
+            "routeP95Ms": 41.1,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 189
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 189
+            },
+            "catalogueReadyMs": 212.9,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 322
+            }
+          },
+          {
+            "width": 3840,
+            "height": 2160,
+            "cpuThrottle": 1,
+            "readyMs": 282.4,
+            "routeMedianMs": 43.6,
+            "routeP95Ms": 79.9,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 189
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 189
+            },
+            "catalogueReadyMs": 192.2,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 322
+            }
+          },
+          {
+            "width": 3840,
+            "height": 2160,
+            "cpuThrottle": 4,
+            "readyMs": 388.5,
+            "routeMedianMs": 44.7,
+            "routeP95Ms": 105,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 246
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 189
+            },
+            "catalogueReadyMs": 382.1,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 322
+            }
+          }
+        ]
+      }
+    ],
+    "optimised_rc2": [
+      {
+        "browser": "156.0.8078.4",
+        "method": "Fresh context startup, then 80 D-pad route transitions and forced GC. Loopback public assets; external requests blocked.",
+        "cases": [
+          {
+            "width": 1920,
+            "height": 1080,
+            "cpuThrottle": 1,
+            "readyMs": 265.4,
+            "routeMedianMs": 30.6,
+            "routeP95Ms": 32.3,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 190
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 190
+            },
+            "catalogueReadyMs": 122.7,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 323
+            }
+          },
+          {
+            "width": 1920,
+            "height": 1080,
+            "cpuThrottle": 4,
+            "readyMs": 325.8,
+            "routeMedianMs": 28.1,
+            "routeP95Ms": 41.2,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 190
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 190
+            },
+            "catalogueReadyMs": 200.7,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 323
+            }
+          },
+          {
+            "width": 3840,
+            "height": 2160,
+            "cpuThrottle": 1,
+            "readyMs": 203.3,
+            "routeMedianMs": 31.1,
+            "routeP95Ms": 48.4,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 190
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 190
+            },
+            "catalogueReadyMs": 146.2,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 323
+            }
+          },
+          {
+            "width": 3840,
+            "height": 2160,
+            "cpuThrottle": 4,
+            "readyMs": 380,
+            "routeMedianMs": 32.3,
+            "routeP95Ms": 50.6,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 190
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 190
+            },
+            "catalogueReadyMs": 258,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 323
+            }
+          }
+        ]
+      },
+      {
+        "browser": "156.0.8078.4",
+        "method": "Fresh context startup, then 80 D-pad route transitions and forced GC. Loopback public assets; external requests blocked.",
+        "cases": [
+          {
+            "width": 1920,
+            "height": 1080,
+            "cpuThrottle": 1,
+            "readyMs": 267.7,
+            "routeMedianMs": 30.9,
+            "routeP95Ms": 33.1,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 190
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 190
+            },
+            "catalogueReadyMs": 123,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 323
+            }
+          },
+          {
+            "width": 1920,
+            "height": 1080,
+            "cpuThrottle": 4,
+            "readyMs": 336,
+            "routeMedianMs": 28.9,
+            "routeP95Ms": 43.6,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 190
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 190
+            },
+            "catalogueReadyMs": 207.3,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 323
+            }
+          },
+          {
+            "width": 3840,
+            "height": 2160,
+            "cpuThrottle": 1,
+            "readyMs": 197,
+            "routeMedianMs": 30.4,
+            "routeP95Ms": 55.4,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 190
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 190
+            },
+            "catalogueReadyMs": 148.3,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 263
+            }
+          },
+          {
+            "width": 3840,
+            "height": 2160,
+            "cpuThrottle": 4,
+            "readyMs": 405.3,
+            "routeMedianMs": 31.4,
+            "routeP95Ms": 60.4,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 190
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 190
+            },
+            "catalogueReadyMs": 257.4,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 323
+            }
+          }
+        ]
+      },
+      {
+        "browser": "156.0.8078.4",
+        "method": "Fresh context startup, then 80 D-pad route transitions and forced GC. Loopback public assets; external requests blocked.",
+        "cases": [
+          {
+            "width": 1920,
+            "height": 1080,
+            "cpuThrottle": 1,
+            "readyMs": 244.6,
+            "routeMedianMs": 30.6,
+            "routeP95Ms": 43.5,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 190
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 190
+            },
+            "catalogueReadyMs": 124.3,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 323
+            }
+          },
+          {
+            "width": 1920,
+            "height": 1080,
+            "cpuThrottle": 4,
+            "readyMs": 366.8,
+            "routeMedianMs": 28.5,
+            "routeP95Ms": 47.7,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 190
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 190
+            },
+            "catalogueReadyMs": 364.9,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 323
+            }
+          },
+          {
+            "width": 3840,
+            "height": 2160,
+            "cpuThrottle": 1,
+            "readyMs": 226.6,
+            "routeMedianMs": 30.2,
+            "routeP95Ms": 35.7,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 190
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 190
+            },
+            "catalogueReadyMs": 148,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 323
+            }
+          },
+          {
+            "width": 3840,
+            "height": 2160,
+            "cpuThrottle": 4,
+            "readyMs": 343.3,
+            "routeMedianMs": 31.7,
+            "routeP95Ms": 48.1,
+            "measurements": 80,
+            "initial": {
+              "heapMiB": 1.9,
+              "nodes": 190
+            },
+            "after80Routes": {
+              "heapMiB": 2,
+              "nodes": 190
+            },
+            "catalogueReadyMs": 316.1,
+            "afterCatalogue": {
+              "heapMiB": 4.3,
+              "nodes": 323
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

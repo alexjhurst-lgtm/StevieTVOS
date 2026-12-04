@@ -15,7 +15,7 @@ The installer uses Samsung’s documented serial argument for install and passes
 
 ## Local configuration only if discovery is incomplete
 
-The tool looks for Tizen on PATH, standard home-directory SDK locations, and the existing ignored signing configuration. Set STEVIE_TIZEN_SDK for an unusual SDK path or STEVIE_TIZEN_PROFILE if the active profile type cannot be inferred. Existing saved SDK certificate access remains the preferred password handling.
+The tool looks for a standard SDK layout on PATH, standard home-directory SDK locations, and the existing ignored signing configuration. If another installer instance holds the local lock, wait for it to finish before retrying. Set STEVIE_TIZEN_SDK for an unusual SDK path or STEVIE_TIZEN_PROFILE if the active profile type cannot be inferred. Existing saved SDK certificate access remains the preferred password handling.
 
 Use ignored .local/rc2-install.json only for missing inputs. A single online SDB target is selected automatically. These values remain private.
 
@@ -34,9 +34,9 @@ The journal and staged widgets stay under ignored .local. The package verifier c
 
 - Run the installer with --diagnose for read-only target and fallback checks. Add --reconnect only to permit one bounded reconnect to a known private network endpoint. It never resets the SDB server.
 - An unrecognised package collision, a wrong identity, bad signature, expired certificate or unsupported TV stops the workflow. Correct the SDK profile, local configuration or target evidence before retrying.
-- After approval, the workflow revalidates the target, inventory and staged archive. It records an install request before calling the SDK, verifies candidate and fallback IDs afterward, and checks the full-ID launch result. CLI success still requires checking the visible TV screen.
+- After approval, the workflow revalidates the target and inventory, then rechecks the exact archive digest, both signatures and author fingerprint. If a previously staged archive is damaged, move it out of the ignored staging directory before retrying. It records an install request before calling the SDK, verifies candidate and fallback IDs afterward, and checks the full-ID launch result. CLI success still requires checking the visible TV screen.
 - After an interruption, use --diagnose and inspect the candidate in Device Manager. An ambiguously present candidate is not overwritten. Prior staged packages are kept by digest. Records contain no raw SDK output, certificate material or device details in shared logs.
-- Run ./scripts/install-stevietvos.zsh --rollback to approve launch of the installed CleanFrame. Rollback does not remove, install or change either app. In-widget recovery also remains available.
+- Run ./scripts/install-stevietvos.zsh --rollback to approve launch of the installed CleanFrame. The tool rechecks the target and fallback inventory after approval. Rollback does not remove, install or change either app. In-widget recovery also remains available.
 
 ## Consolidated physical session
 

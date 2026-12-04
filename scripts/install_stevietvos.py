@@ -91,8 +91,11 @@ def sdk_root(config, root):
     configured = os.environ.get('STEVIE_TIZEN_SDK') or config.get('sdk_path')
     candidates = [Path(configured).expanduser()] if configured else [
         Path.home() / 'tizen-studio', Path.home() / 'Applications/tizen-studio', root / '.local/tizen-sdk']
-    if not configured and shutil.which('tizen'):
-        candidates.insert(0, Path(shutil.which('tizen')).resolve().parents[3])
+    tizen = shutil.which('tizen')
+    if not configured and tizen:
+        executable = Path(tizen).resolve()
+        if executable.parts[-4:] == ('tools', 'ide', 'bin', 'tizen'):
+            candidates.insert(0, executable.parents[3])
     for path in candidates:
         path = (path if path.is_absolute() else root / path).resolve()
         if all(os.access(path / program, os.X_OK) for program in ('tools/ide/bin/tizen', 'tools/sdb')):
@@ -288,6 +291,8 @@ class Installer:
         if action == 'rollback':
             if not consent('Launch installed CleanFrame without removing or replacing anything.', 'ROLLBACK'):
                 return
+            if self.target() != serial:
+                raise InstallError('The SDB target changed while rollback approval was pending.')
             if fallback not in installed_apps(self.inventory(serial)):
                 raise InstallError('CleanFrame fallback is no longer in the installed-app inventory.')
             self.launch(serial, fallback)
@@ -330,7 +335,12 @@ class Installer:
             preserved.mkdir(mode=0o700, exist_ok=True)
             artifact_hash = hashlib.sha256(staged.read_bytes()).hexdigest()
             artifact = preserved / ('StevieTVOS-' + artifact_hash[:20] + '.wgt')
-            if not artifact.exists():
+            if artifact.is_symlink():
+                raise InstallError('The preserved widget cannot be a symlink.')
+            if artifact.exists():
+                if hashlib.sha256(artifact.read_bytes()).hexdigest() != artifact_hash:
+                    raise InstallError('The preserved widget is damaged. Move it out of the local staging directory and retry.')
+            else:
                 os.replace(staged, artifact)
             old_status = self.record.get('status')
             self.checkpoint('preflight', identity=identity, serial=serial, author=author,
@@ -346,7 +356,10 @@ class Installer:
             if fallback_id(raw, fallback) != fallback:
                 raise InstallError('The CleanFrame fallback changed while approval was pending.')
             self.collision(raw, serial, identity)
-            self.verifier(artifact, identity, *crypto)
+            if artifact.is_symlink() or hashlib.sha256(artifact.read_bytes()).hexdigest() != artifact_hash:
+                raise InstallError('The signed widget changed while approval was pending.')
+            if self.verifier(artifact, identity, *crypto) != author:
+                raise InstallError('The signed widget author no longer matches the approved candidate.')
             self.checkpoint('install-requested')
             result = self.run(self.cli, ['install', '-s', serial, '-n', artifact.name, '--', str(artifact.parent)],
                               'Tizen package installation', 150)
@@ -405,7 +418,10 @@ def main():
         raise InstallError('The system xmllint and OpenSSL commands are required for signature verification.')
     fd = os.open(local / 'rc2.lock', os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW, 0o600)
     with os.fdopen(fd, 'w') as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise InstallError('Another StevieTVOS installer process is already running.') from None
         try:
             Installer(ROOT, sdk_root(config, ROOT), config).execute(action, args.reconnect, consent, crypto)
         except BaseException:

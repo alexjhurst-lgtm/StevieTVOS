@@ -15,6 +15,7 @@
 }
 
 .content {
+  position: relative;
   height: 100%;
   padding: 1.62rem 3.5rem 2.2rem 6.3rem;
   scrollbar-width: thin;
@@ -213,10 +214,23 @@ button[aria-pressed="true"] {
   min-height: 29rem;
   border: 0;
   border-radius: 0;
-  background:
-    linear-gradient(0deg, #111714 0%, rgba(17, 23, 20, .7) 12%, transparent 46%),
-    linear-gradient(110deg, rgba(13, 20, 16, .9), rgba(13, 20, 16, .43) 48%, rgba(13, 20, 16, .13)),
-    #424531 url('../assets/wallpapers/ridge.jpg') center 44%/cover;
+  background: transparent;
+}
+
+.route-atmosphere {
+  position: absolute;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.route-home .route-atmosphere {
+  visibility: visible;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 29rem;
+  /* The crop and both original gradients are flattened at the photo's native width. */
+  background: #111714 var(--hero-backdrop, url('../assets/stevie/home-ridge.jpg')) center/100% 100%;
 }
 
 .home-stage .hero-content {
@@ -318,6 +332,11 @@ button[aria-pressed="true"] {
   color: var(--muted);
   font-size: .74rem;
   margin-left: .45rem;
+}
+
+.route-home.layout-compact .route-atmosphere {
+  height: 22rem;
+  --hero-backdrop: url('../assets/stevie/home-ridge-compact.jpg');
 }
 
 .layout-compact .home-stage .hero,
@@ -424,7 +443,23 @@ button[aria-pressed="true"] {
   min-height: 34rem;
   position: relative;
   padding-bottom: 1.2rem;
-  background: radial-gradient(ellipse at 85% 20%, #202d26, transparent 59%);
+}
+
+.route-today .route-atmosphere,
+.route-sports .route-atmosphere,
+.route-homeControl .route-atmosphere,
+.route-memories .route-atmosphere,
+.route-connect .route-atmosphere {
+  visibility: visible;
+  top: 3.57rem;
+  left: 6.3rem;
+  right: 3.5rem;
+  height: 34rem;
+  background: var(--editorial-backdrop, url('../assets/stevie/editorial-glow.png')) center/100% 100%;
+}
+
+[data-contrast="true"] {
+  --editorial-backdrop: url('../assets/stevie/editorial-glow-contrast.png');
 }
 
 .editorial-stage > .status {
@@ -545,7 +580,7 @@ button[aria-pressed="true"] {
   [data-motion="system"] .viewer-actions {
     transition: opacity 160ms ease-out;
   }
-  [data-motion="system"] button:not(.picture) {
+  [data-motion="system"] main button:not(.picture) {
     transition: background-color 135ms ease-out, color 135ms ease-out;
   }
 }

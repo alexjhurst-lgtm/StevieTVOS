@@ -144,6 +144,25 @@ class InstallerTest(unittest.TestCase):
         self.assertTrue(list((self.root / '.local/rc2-widgets').glob('*.wgt')))
         self.assertFalse(self.installs())
 
+    def test_approval_cannot_install_a_changed_widget(self):
+        def replace_widget(*_):
+            widget = next((self.root / '.local/rc2-widgets').glob('*.wgt'))
+            widget.write_bytes(b'changed after preflight')
+            return True
+
+        with self.assertRaisesRegex(InstallError, 'changed while approval was pending'):
+            self.installer().execute('install', False, replace_widget, ('synthetic', 'synthetic'))
+        self.assertFalse(self.installs())
+
+    def test_rollback_rechecks_the_target_after_approval(self):
+        def disconnect(*_):
+            self.sdk.status = 'offline'
+            return True
+
+        with self.assertRaisesRegex(InstallError, 'offline or stale'):
+            self.installer().execute('rollback', False, disconnect, ('synthetic', 'synthetic'))
+        self.assertFalse(any(call[0] == 'run' for call in self.sdk.calls))
+
     def test_interrupted_install_records_unknown_outcome_and_blocks_ambiguous_retry(self):
         self.sdk.interrupt = True
         with self.assertRaises(KeyboardInterrupt):

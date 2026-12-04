@@ -19,3 +19,5 @@ Same Chromium, synthetic feeds, pinned clock and viewport. Configured, offline a
 | Watch adapter error | [Before](rc1/1920-watch-error.jpg) | [After](rc2/1920-watch-error.jpg) | [Before](rc1/3840-watch-error.jpg) | [After](rc2/3840-watch-error.jpg) |
 
 [RC1 companion](../rc-screenshots/companion-mobile.jpg) · [RC2 companion](connected/companion-mobile.jpg) · [RC2 museum](connected/museum.jpg) · [RC2 home command confirmation](connected/home-control-confirmation.jpg)
+
+The navigation follow-up reran the full 26-capture matrix and compared the Home artwork and editorial glow against the original RC2. [4K visual comparison](navigation-visual-comparison.jpg) · [Repeated benchmarks and Chrome trace summaries](navigation-follow-up.json)
