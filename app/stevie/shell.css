@@ -495,3 +495,36 @@ small,.muted {
   font-size: .7rem;
   margin: .45rem .6rem;
 }
+
+.viewer-contain img {
+  object-fit: contain;
+}
+
+.viewer-matte-dark {
+  background: #272924;
+}
+
+.picture img {
+  background: linear-gradient(145deg, var(--raised), var(--surface));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="system"] .viewer img {
+    animation: artwork-in .22s ease-out;
+  }
+}
+
+@keyframes artwork-in {
+  from { opacity: .76; }
+  to { opacity: 1; }
+}
+
+.data-list button {
+  min-height: 1.6rem;
+  padding: .28rem .55rem;
+  margin-top: .3rem;
+}
+
+.content {
+  scrollbar-color: var(--rule) var(--canvas);
+}

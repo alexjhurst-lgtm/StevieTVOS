@@ -13,9 +13,10 @@
       queued = [];
       waiting.forEach(function (work) { work(); });
     }
-    function read(url) {
+    function read(url, online) {
       var known = cache.get(url);
       if (known) return Promise.resolve(known);
+      if (online === false) return Promise.reject(new Error('Image is not in the offline cache'));
       if (pending[url]) return pending[url];
       if (queued.length >= 60) return Promise.reject(new Error('Image queue is full'));
       var stamp = generation;

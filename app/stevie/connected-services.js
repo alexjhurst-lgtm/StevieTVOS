@@ -24,9 +24,9 @@
     function attach(image, item, full, online) {
       if (!item.remote) { image.src = full ? item.image : item.thumbnail; return; }
       image.referrerPolicy = 'no-referrer';
-    var url = full ? item.image : item.thumbnail;
+      var url = full ? item.image : item.thumbnail;
       if (bridge.paired()) {
-        images.read(url).then(function (blob) {
+        images.read(url, online).then(function (blob) {
           if (!document.documentElement.contains(image)) return;
           var local = window.URL.createObjectURL(blob);
           function release() { window.URL.revokeObjectURL(local); }
@@ -39,7 +39,6 @@
         });
       } else if (online) image.src = url;
       else image.alt = 'Artwork unavailable offline';
-      image.referrerPolicy = 'no-referrer';
       if (full && url !== item.thumbnail) {
         image.addEventListener('error', function smaller() {
           image.removeEventListener('error', smaller);

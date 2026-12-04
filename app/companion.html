@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; form-action 'none'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://api.nga.gov https://openaccess-cdn.clevelandart.org; form-action 'none'; object-src 'none'; base-uri 'none'">
 <title>StevieTVOS Companion</title>
 <link rel="stylesheet" href="stevie/companion.css">
 </head>
@@ -26,11 +26,42 @@
 <label><input id="clock" type="checkbox" checked> Show clock</label>
 <label><input id="contrast" type="checkbox"> High contrast</label>
 <label><input id="matte" type="checkbox"> Matte presentation</label>
+<details>
+<summary>Gallery and artwork</summary>
+<label for="artworkMode">Presentation</label>
+<select id="artworkMode"><option value="automatic">Automatic matte</option><option value="matte">Always matte</option><option value="fill">Full bleed</option></select>
+<label for="crop">Crop alignment</label>
+<select id="crop"><option value="center">Centre</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="fit">Fit image</option></select>
+<label for="rotationMode">Rotation selection</label>
+<select id="rotationMode"><option value="collection">Current collection</option><option value="favourites">Prefer favourites</option></select>
+<label><input id="museum" type="checkbox"> Enable museum images</label>
+<label for="art-query">Find an artwork</label>
+<div class="inline"><input id="art-query" type="search" maxlength="48"><button id="search-art" type="button">Find</button></div>
+<div id="art-results" class="art-list"></div>
+<button id="next-art" type="button" hidden>More works</button>
+<p id="art-choice" role="status"></p>
+</details>
+<details>
+<summary>Application dock</summary>
+<label for="dock">Installed application IDs in display order (up to eight)</label>
+<textarea id="dock" rows="3" maxlength="810" placeholder="One installed app ID per line"></textarea>
+<label><input id="dockConfigured" type="checkbox"> Apply dock changes</label>
+</details>
+<details>
+<summary>Integrations and diagnostics</summary>
+<label><input id="briefing" type="checkbox" checked> Show Today briefing</label>
+<label><input id="calendarFeeds" type="checkbox"> Enable paired calendar</label>
+<label><input id="sportsLive" type="checkbox"> Enable paired football feed</label>
+<button id="diagnostics" type="button">Check bridge connection</button>
+<p id="diagnostics-status" role="status"></p>
+</details>
 <button type="submit">Stage preferences</button>
 <button type="button" id="disconnect">Disconnect</button>
 </form>
 <p id="result" role="status"></p>
 </main>
+<script src="stevie/state.js"></script>
+<script src="stevie/catalogue.js"></script>
 <script src="stevie/companion.js"></script>
 </body>
 </html>

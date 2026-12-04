@@ -1,0 +1,94 @@
+{
+  "browser": "156.0.8078.4",
+  "method": "Fresh context startup, then 80 D-pad route transitions and forced GC. Loopback public assets; external requests blocked.",
+  "cases": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "cpuThrottle": 1,
+      "readyMs": 270,
+      "routeMedianMs": 31.3,
+      "routeP95Ms": 32.6,
+      "measurements": 80,
+      "initial": {
+        "heapMiB": 1.9,
+        "nodes": 194
+      },
+      "after80Routes": {
+        "heapMiB": 2,
+        "nodes": 194
+      },
+      "catalogueReadyMs": 99.9,
+      "afterCatalogue": {
+        "heapMiB": 4.3,
+        "nodes": 199
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "cpuThrottle": 4,
+      "readyMs": 380.4,
+      "routeMedianMs": 29.9,
+      "routeP95Ms": 40.4,
+      "measurements": 80,
+      "initial": {
+        "heapMiB": 1.9,
+        "nodes": 194
+      },
+      "after80Routes": {
+        "heapMiB": 2,
+        "nodes": 194
+      },
+      "catalogueReadyMs": 211.5,
+      "afterCatalogue": {
+        "heapMiB": 4.3,
+        "nodes": 259
+      }
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "cpuThrottle": 1,
+      "readyMs": 344.7,
+      "routeMedianMs": 31.5,
+      "routeP95Ms": 45.1,
+      "measurements": 80,
+      "initial": {
+        "heapMiB": 1.9,
+        "nodes": 194
+      },
+      "after80Routes": {
+        "heapMiB": 2,
+        "nodes": 194
+      },
+      "catalogueReadyMs": 181.5,
+      "afterCatalogue": {
+        "heapMiB": 4.3,
+        "nodes": 259
+      }
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "cpuThrottle": 4,
+      "readyMs": 358.4,
+      "routeMedianMs": 30,
+      "routeP95Ms": 73.5,
+      "measurements": 80,
+      "initial": {
+        "heapMiB": 1.9,
+        "nodes": 194
+      },
+      "after80Routes": {
+        "heapMiB": 2,
+        "nodes": 194
+      },
+      "catalogueReadyMs": 239,
+      "afterCatalogue": {
+        "heapMiB": 4.3,
+        "nodes": 259
+      }
+    }
+  ]
+}

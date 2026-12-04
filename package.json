@@ -1,8 +1,8 @@
 {
-  "name": "cleanframe",
-  "version": "0.7.0",
+  "name": "stevietvos",
+  "version": "1.0.0-rc.1",
   "private": true,
-  "description": "A personal, uncluttered home interface for Samsung The Frame.",
+  "description": "Household entertainment and gallery for Samsung The Frame.",
   "scripts": {
     "dev": "python3 scripts/preview.py",
     "check": "npm run lint && python3 scripts/check.py && npm run check:device",
@@ -22,14 +22,21 @@
     "check:stevie": "node scripts/check-stevie.mjs",
     "dev:bridge": "python3 -B scripts/stevie-bridge.py",
     "check:connected": "node scripts/test-connected.mjs && python3 -B scripts/test-bridge.py",
-    "check:connected-browser": "node scripts/check-connected.mjs"
+    "check:connected-browser": "node scripts/check-connected.mjs",
+    "release:local": "python3 -B scripts/deploy-release.py",
+    "art:local": "python3 -B scripts/native-art.py",
+    "check:release": "python3 -B scripts/test-release.py",
+    "check:rc-performance": "node scripts/measure-release.mjs"
   },
   "devDependencies": {
-    "eslint": "10.13.0",
+    "eslint": "10.16.0",
     "playwright": "1.64.1"
   },
   "license": "MIT",
   "engines": {
     "node": "^22.13.0 || >=24"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.0"
   }
 }

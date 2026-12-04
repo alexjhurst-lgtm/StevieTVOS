@@ -14,7 +14,7 @@ function runtime() {
   return win.Stevie;
 }
 
-test('migrates old settings, filters invalid values and stores version 2', () => {
+test('migrates old settings, filters invalid values and stores version 3', () => {
   const {state} = runtime();
   let raw = JSON.stringify({version: 0, data: {showClock: false, lastInput: -1, dock: ['a', 'a', 'b/'], aliases: {1: ' Console '}}});
   const store = state.create(() => ({
@@ -25,7 +25,7 @@ test('migrates old settings, filters invalid values and stores version 2', () =>
   assert.equal(store.get().dock.join(), 'a');
   assert.equal(store.get().aliases[1], 'Console');
   assert.equal(store.update({lastInput: 2}), true);
-  assert.equal(JSON.parse(raw).version, 2);
+  assert.equal(JSON.parse(raw).version, 3);
   assert.equal(JSON.parse(raw).data.lastInput, 2);
 });
 
@@ -41,11 +41,11 @@ test('denied writes leave committed preference state intact', () => {
 
 test('future schemas are preserved until explicit reset', () => {
   const {state} = runtime();
-  let raw = '{"version":3,"data":{"extra":true}}';
+  let raw = '{"version":4,"data":{"extra":true}}';
   const store = state.create(() => ({getItem: () => raw, removeItem: () => { raw = null; }}));
   assert.match(store.problem(), /newer version/);
   assert.equal(store.update({clock: false}), false);
-  assert.equal(JSON.parse(raw).version, 3);
+  assert.equal(JSON.parse(raw).version, 4);
   assert.equal(store.reset(), true);
   assert.equal(raw, null);
 });

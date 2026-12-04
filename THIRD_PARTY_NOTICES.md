@@ -41,3 +41,15 @@ Development dependencies retain the licences in their npm packages. They are not
 | Cleveland Museum of Art catalogue and linked images | Only records marked CC0 by the museum enter the normalized catalogue. Attribution and source links remain in the interface. The local file contains derived metadata only. [Museum Open Access](https://www.clevelandart.org/open-access) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Optional forecast from Open-Meteo | Data attributed on the Weather route under CC BY 4.0. The public endpoint is used for opt-in, noncommercial household access. [Open-Meteo API](https://github.com/open-meteo/open-meteo) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Ambient sound | `app/assets/ambient/forest-air.wav` is original generated filtered noise, distributed under the project licence. |
+
+## StevieTVOS 1.0 release candidate additions
+
+- **National Gallery of Art.** The normalized catalogue joins the Gallery’s CC0 object data with primary images individually marked for open access. Each item links to the artwork and credits the Gallery and artist. Preview and display URLs use the official IIIF service. [Open data](https://github.com/NationalGalleryOfArt/opendata) · [Open access images](https://www.nga.gov/artworks/free-images-and-open-access)
+- **football-data.org.** An optional bridge retrieves an owner-authorised football feed under that provider’s plan terms. Fixtures retain provider attribution and freshness. API credentials and cached data are outside the widget and Git. [Terms and plan details](https://www.football-data.org/pricing)
+- **samsungtvws.** The optional owner-local Art API tool uses a separately installed MIT-licensed library. Its code and dependencies are not bundled in the signed widget. [Upstream project](https://github.com/xchwarze/samsung-tv-ws-api)
+
+## StevieTVOS 1.0 release candidate additions
+
+- **National Gallery of Art.** Normalized object metadata is CC0. Images are eligible only when the primary image is individually marked for open access. The interface links to the artwork and credits the Gallery and artist. [Open data](https://github.com/NationalGalleryOfArt/opendata) · [Open access image policy](https://www.nga.gov/artworks/free-images-and-open-access)
+- **football-data.org.** The optional bridge retrieves owner-authorised data under the selected provider plan. Fixtures retain attribution and freshness. Credentials and cached provider data stay outside the widget and Git. [Provider plans](https://www.football-data.org/pricing)
+- **samsungtvws.** The optional owner-local Art API tool uses a separately installed MIT-licensed library and does not bundle it in the widget. [Upstream project](https://github.com/xchwarze/samsung-tv-ws-api)
