@@ -21,7 +21,7 @@
   }
   function point(element) {
     var box = element.getBoundingClientRect();
-    return { x: box.left + box.width / 2, y: box.top + box.height / 2, element: element };
+    return { x: box.left + box.width / 2, y: box.top + box.height / 2, element: element, height: box.height };
   }
   function move(root, current, direction) {
     var all = items(root);
@@ -31,6 +31,11 @@
       return element !== current && element.getAttribute('data-group') === group;
     }).map(point);
     var start = point(current);
+    if (group !== 'rail' && (direction === 'left' || direction === 'right')) {
+      peers = peers.filter(function (candidate) {
+        return Math.abs(candidate.y - start.y) <= Math.max(start.height, candidate.height) * .57;
+      });
+    }
     var next;
     if (group === 'rail' && direction === 'right') {
       return root.querySelector('[data-primary]') || all.filter(function (element) {

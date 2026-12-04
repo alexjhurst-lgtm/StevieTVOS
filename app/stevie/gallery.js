@@ -9,13 +9,15 @@
   var status = U.status;
   var grid = U.grid;
   var toggle = U.toggle;
-  function picture(c, item, route, prefix) {
+  function picture(c, item, route, prefix, featured) {
     var control = button('picture-' + item.id, '', function () { c.go(route, (prefix || 'picture:') + item.id); }, 'picture');
     var image = node('img');
     image.alt = '';
     image.loading = 'lazy';
-    c.attach(image, item, false);
-    return append(control, image, node('strong', '', item.title));
+    c.attach(image, item, featured && !item.remote);
+    if (item.remote) control.classList.add('museum-picture');
+    return append(control, image, append(node('span', 'art-caption'), node('strong', '', item.title),
+      item.remote && item.credit ? node('small', '', item.credit.split(' (')[0]) : null));
   }
   function providerState(c, id, response) {
     var headings = {loading: 'Loading', empty: 'Nothing to show', offline: 'Offline', unavailable: 'Unavailable', error: 'Something went wrong', stale: 'Previously loaded'};
@@ -34,7 +36,7 @@
     var response = c.feed(provider);
     var items = response.data ? (ambient ? response.data : response.data.items) : [];
     var prefs = c.prefs();
-    var out = node('div');
+    var out = node('div', ambient ? 'gallery-stage ambient-stage' : 'gallery-stage');
     if (view && (view.indexOf('picture:') === 0 || favouriteDetail || historyDetail)) {
       var selected = items.filter(function (item) { return item.id === view.split(':')[1]; })[0];
       if (!selected) return append(out, head(ambient ? 'Ambient' : 'Gallery', 'Bundled photography'), providerState(c, provider, response),
@@ -51,14 +53,14 @@
           c.save({favourites: toggle(prefs.favourites, selected.id)});
         }), button('picture-back', 'Back', c.back));
       return append(out, head(selected.title, [selected.credit, selected.date, selected.collection, selected.rights, 'In-app display'].filter(Boolean).join(' · ')),
-        append(node('div', 'detail'), image, panel),
+        append(node('div', 'detail art-detail'), image, append(node('div', 'art-detail-actions'), panel)),
         selected.remote ? node('p', 'muted', [selected.width ? selected.width + ' × ' + selected.height + ' source pixels' : 'Source dimensions unavailable',
           selected.source].join(' · ')) : null);
     }
     if (favourites) items = items.filter(function (item) { return prefs.favourites.indexOf(item.id) >= 0; });
     append(out, head(ambient ? 'Ambient' : favourites ? 'Favourites' : viewed ? 'Recently viewed' : 'Gallery',
       ambient ? 'Full-screen scenes and optional audio while StevieTVOS is open.' :
-        museum ? 'Cleveland Museum of Art & National Gallery of Art · CC0' : 'Browse the offline photography collection.'),
+        museum ? 'Cleveland Museum of Art & National Gallery of Art · CC0' : 'Photography selected for the screen.'),
       ambient ? null : actions(favourites || viewed ? null : button('gallery-search', c.search ? 'Search: ' + c.search : 'Search collection', function () {
         c.edit('Search collection', c.search, 32, c.searchGallery);
       }), !favourites && !viewed && c.search ? button('gallery-clear', 'Clear search', function () { c.searchGallery(''); }) : null,
@@ -74,7 +76,7 @@
       }) : null));
     if (response.status === 'stale') append(out, providerState(c, provider, response));
     if (museum && response.data) append(out, node('p', 'picture-caption', response.data.total + ' works · Page ' + (c.museumPage() + 1)));
-    append(out, items.length ? grid(items.map(function (item) { return picture(c, item, id, favourites ? 'favourite:' : viewed ? 'history:' : 'picture:'); })) :
+    append(out, items.length ? grid(items.map(function (item, index) { return picture(c, item, id, favourites ? 'favourite:' : viewed ? 'history:' : 'picture:', index === 0); }), 'gallery-grid') :
       response.status === 'ready' ? (viewed ? status('No recent views', 'Open a photograph full screen to add it here.') :
         status('No favourites here', 'Add favourites from a photograph’s detail screen.')) : providerState(c, provider, response));
     if (museum && response.data) append(out, actions(

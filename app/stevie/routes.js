@@ -3,8 +3,8 @@
   var routes = [
     ['home', 'Home', '⌂'], ['watch', 'Watch', '▣'], ['gallery', 'Gallery', '▧'],
     ['today', 'Today', '◷'], ['sports', 'Sports', '◎'], ['homeControl', 'Home Control', '◇'],
-    ['ambient', 'Ambient', '◐'], ['memories', 'Memories', '▤'], ['connect', 'Connect', '↔'],
-    ['settings', 'Settings', '⚙︎']
+    ['ambient', 'Ambient', '≈'], ['memories', 'Memories', '▤'], ['connect', 'Connect', '↔'],
+    ['settings', 'Settings', '≡']
   ];
   Stevie.routes = {
     list: routes,

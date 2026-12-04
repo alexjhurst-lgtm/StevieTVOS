@@ -9,6 +9,7 @@
     function clear() {
       generation += 1;
       cache.clear();
+      pending = Object.create(null);
       var waiting = queued;
       queued = [];
       waiting.forEach(function (work) { work(); });
@@ -30,8 +31,11 @@
             resolve(blob);
           }).catch(reject).then(function () { active -= 1; next(); });
         });
-      }).then(function (blob) { delete pending[url]; return blob; }, function (error) {
-        delete pending[url];
+      }).then(function (blob) {
+        if (pending[url] === job) delete pending[url];
+        return blob;
+      }, function (error) {
+        if (pending[url] === job) delete pending[url];
         throw error;
       });
       pending[url] = job;

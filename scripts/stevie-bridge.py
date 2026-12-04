@@ -141,6 +141,7 @@ class HomeDiscovery:
         self.entities = sorted({item.strip() for item in allowlist.split(',') if ENTITY.fullmatch(item.strip())})[:12]
 
         writable_ids = {item.strip() for item in writable.split(',')}
+        self.command_lock = threading.Lock()
         self.writable = {entity for entity in self.entities if entity in writable_ids and not entity.startswith('camera.')}
 
     def entity(self, entity):
@@ -182,6 +183,10 @@ class HomeDiscovery:
                 'updatedAt': datetime.datetime.now(datetime.timezone.utc).isoformat()}
 
     def command(self, payload):
+        with self.command_lock:
+            return self._command(payload)
+
+    def _command(self, payload):
         entity = payload.get('entity')
         desired = payload.get('action')
         if payload.get('confirmed') is not True or not isinstance(entity, str) or entity not in self.writable:

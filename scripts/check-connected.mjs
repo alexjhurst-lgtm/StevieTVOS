@@ -94,7 +94,18 @@ try {
   await id(page, 'option-cacheQuota').click();
   await text(page, '#option-cacheQuota', '32 MiB');
   await id(page, 'nav-gallery').click();
-  await id(page, 'museum-switch').click();
+  let releaseCatalogue;
+  const catalogueGate = new Promise(resolveLoad => { releaseCatalogue = resolveLoad; });
+  await page.route('**/assets/collections/*.js', async route => {
+    await catalogueGate;
+    await route.continue();
+  });
+  try {
+    await id(page, 'museum-switch').click();
+    await text(page, '.status h2', 'Loading');
+  } finally {
+    releaseCatalogue();
+  }
   await text(page, '.picture-caption', '12000 works');
   if (museumImages) await page.waitForFunction(() => {
     const photo = document.querySelector('.picture img');

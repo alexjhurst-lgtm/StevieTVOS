@@ -44,7 +44,7 @@
     if (text.indexOf('BEGIN:VCALENDAR') < 0) throw new Error('Choose an iCalendar .ics export.');
     var entries = [], current;
     text.replace(/\r?\n[ \t]/g, '').split(/\r?\n/).forEach(function (line) {
-      if (line === 'BEGIN:VEVENT') current = {title: '', at: null, allDay: false, depth: 0};
+      if (line === 'BEGIN:VEVENT') current = {title: '', at: null, allDay: false, recurring: false, depth: 0};
       else if (line === 'END:VEVENT') {
         if (current && current.at !== null && current.title && entries.length < 200) entries.push(current);
         current = null;
@@ -54,6 +54,7 @@
         if (current.depth) return;
         var match = /^([^:]+):(.*)$/.exec(line);
         if (!match) return;
+        if (/^(RRULE|RDATE|RECURRENCE-ID)(?:;|$)/.test(match[1])) current.recurring = true;
         if (/^SUMMARY(?:;|$)/.test(match[1])) current.title = label(match[2].replace(/\\([,;\\])/g, '$1').replace(/\\n/ig, ' '), 100);
         if (/^DTSTART(?:;|$)/.test(match[1])) {
           var zone = /(?:^|;)TZID=([^;]+)/.exec(match[1]);
@@ -227,6 +228,7 @@
         var active = feed || agenda;
         var dayStart = new Date();
         dayStart.setHours(0, 0, 0, 0);
+        var recurring = active && active.events.some(function (event) { return event.recurring; });
         var events = active && active.events.filter(function (event) { return event.at >= dayStart.getTime(); });
         var rows = {Weather: current ? current.days : [], Calendar: (events || []).slice(0, 12).map(function (event) {
           return {title: prefs.redact ? 'Busy' : event.title, detail: event.allDay ? new Date(event.at).toLocaleDateString() + ' · All day' : localTime(event.at)};
@@ -234,7 +236,8 @@
         var sections = {
           Weather: current ? current.description + ' · Open-Meteo (CC BY 4.0)' :
             location ? (online ? 'Forecast unavailable. Refresh to retry.' : 'Offline · no saved forecast for this location.') : 'Opt in with approximate coordinates',
-          Calendar: active ? rows.Calendar.length + ' upcoming · ' + (feed ? 'paired calendar' : 'imported calendar') :
+          Calendar: active ? rows.Calendar.length + ' upcoming · ' + (feed ? 'paired calendar' : 'imported calendar') +
+            (recurring ? ' · recurring series are not expanded' : '') :
             prefs.calendarFeeds ? 'Paired calendar unavailable' : 'Import an authorised calendar export',
           Reminders: rows.Reminders.length + ' local reminders',
           Briefing: !prefs.briefing ? 'Daily briefing hidden in Settings' : [current ? current.description : '', events && events.length ? events.length + ' upcoming calendar entries' : '',

@@ -1,6 +1,6 @@
 {
   "name": "stevietvos",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0-rc.2",
   "private": true,
   "description": "Household entertainment and gallery for Samsung The Frame.",
   "scripts": {
@@ -26,7 +26,9 @@
     "release:local": "python3 -B scripts/deploy-release.py",
     "art:local": "python3 -B scripts/native-art.py",
     "check:release": "python3 -B scripts/test-release.py",
-    "check:rc-performance": "node scripts/measure-release.mjs"
+    "check:rc-performance": "node scripts/measure-release.mjs",
+    "check:installer": "python3 -B scripts/test-install-rc2.py",
+    "check:visual": "node scripts/capture-excellence.mjs"
   },
   "devDependencies": {
     "eslint": "10.16.0",

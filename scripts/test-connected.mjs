@@ -5,11 +5,11 @@ import {test} from 'node:test';
 
 const win = {Intl, URL};
 const context = vm.createContext({window: win, Stevie: {}, Promise, setTimeout, clearTimeout, Date});
-for (const module of ['connected-core', 'image-cache', 'catalogue', 'photo-date', 'lifestyle']) {
+for (const module of ['connected-core', 'image-cache', 'catalogue', 'photo-date', 'lifestyle', 'bridge-client']) {
   const code = fs.readFileSync(new URL('../app/stevie/' + module + '.js', import.meta.url), 'utf8');
   vm.runInContext(code, context);
 }
-const {connectedCore: core, catalogue, lifestyle, imageCache, photoDate} = context.Stevie;
+const {connectedCore: core, catalogue, lifestyle, imageCache, photoDate, bridgeClient} = context.Stevie;
 const artRecords = [
   [11, '1.1', 'The Fields', 'Test Artist', '1890', 'Paintings', 1],
   [12, '1.2', 'Evening', '', '1880', 'Prints', 0],
@@ -191,4 +191,39 @@ test('local photo dates use valid EXIF capture timestamps and reject malformed m
   assert.equal(photoDate.captureDate(jpeg().subarray(0, 18)), null);
   tiff.write('2016:02:30 13:45:22', 44);
   assert.equal(photoDate.captureDate(jpeg()), null);
+});
+
+test('landscape discovery orders 4K near-TV aspects before portrait and unknown dimensions', () => {
+  const works = [
+    [1, '11.1', 'Landscape', 'One', '1890', 'Paintings', 1, 'Landscapes'],
+    [2, 'image-a', 'Forest', 'Two', '1890', 'Paintings', 2060, 4400, 'Landscapes'],
+    [3, 'image-b', 'Valley', 'Three', '1890', 'Paintings', 4096, 2304, 'Landscapes']
+  ];
+  assert.equal(catalogue.search(works, {category: 'Landscapes'}).items.map(item => item.id).join(','), 'nga-3,cma-1,nga-2');
+});
+
+test('revoked screen bearer clears local pairing without retrying', async () => {
+  const old = win.location;
+  win.location = {protocol: 'https:', hostname: 'bridge.example.test'};
+  try {
+    let requests = 0;
+    const bridge = bridgeClient.create(async url => {
+      requests++;
+      if (url.endsWith('/pair')) return {token: 'a'.repeat(40), expires: Date.now() + 100000};
+      throw Object.assign(Error('unauthorised'), {status: 401});
+    });
+    await bridge.pair('12345678');
+    assert.equal(bridge.paired(), true);
+    await assert.rejects(bridge.read('preferences'), /unauthorised/);
+    assert.equal(bridge.paired(), false);
+    await assert.rejects(bridge.read('preferences'), /Pair first/);
+    assert.equal(requests, 2);
+  } finally { win.location = old; }
+});
+
+test('calendar keeps the IANA timezone and flags, rather than silently expanding, recurrence', () => {
+  const entries = lifestyle.calendar('BEGIN:VCALENDAR\nBEGIN:VEVENT\nDTSTART;TZID=Europe/Paris:20261205T120000\nRRULE:FREQ=DAILY\nSUMMARY:Example\nEND:VEVENT\nEND:VCALENDAR');
+  assert.equal(entries[0].at, Date.parse('2026-12-05T11:00:00Z'));
+  assert.equal(entries.length, 1);
+  assert.equal(entries[0].recurring, true);
 });

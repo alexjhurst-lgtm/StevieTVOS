@@ -33,25 +33,28 @@
     var prefs = c.prefs(), target = prefs.resumeInput && prefs.lastInput !== null ? prefs.lastInput : 1;
     var selection = c.dock();
     var hero = append(node('div', 'hero'), append(node('div', 'hero-content'),
-      node('span', 'kicker', 'Your living room'), node('h1', '', 'A place to unwind.'),
-      node('p', '', 'Put something on, or give the screen to the gallery.'),
-      actions(button('home-hdmi', prefs.aliases[target] || 'HDMI ' + target, function () { c.input(target); }, 'primary', true),
-        button('home-gallery', 'Open gallery', function () { c.go('gallery'); }, 'secondary'))),
-      node('span', 'hero-credit', 'Forest mist · Dejan Zakic'));
+      node('h1', '', 'A place to unwind.'),
+      actions(button('home-hdmi', 'Watch ' + (prefs.aliases[target] || 'HDMI ' + target), function () { c.input(target); }, 'primary', true),
+        button('home-gallery', 'Open Gallery', function () { c.go('gallery'); }, 'secondary'))),
+      node('span', 'hero-credit', 'Sunlit ridges · Cristina Gottardi'));
     var tiles = selection.map(function (app) { return appCard(c, app); });
-    var dock = section('App dock', tiles.length ? grid(tiles, 'dock') :
+    var dock = section('Your apps', tiles.length ? grid(tiles, 'dock') :
       c.device.apps.status === 'ready' && c.device.apps.data.length ?
         status('Dock is empty', 'Choose installed apps to pin here.') : loadState(c, 'apps', 'installed apps'),
     button('edit-dock', 'Edit dock', function () { c.go('watch', 'dock'); }));
-    return append(node('div'), hero, dock, section('Around the house', grid([
-      card('shortcut-today', 'Today', 'Weather and calendar', function () { c.go('today'); }, '◷'),
-      card('shortcut-home', 'Home Control', 'Your connected rooms', function () { c.go('homeControl'); }, '◇'),
-      card('shortcut-sports', 'Sports', 'Teams and golf', function () { c.go('sports'); }, '◎')
-    ])));
+    dock.className += ' home-dock';
+    var today = c.feed('today'), brief = today.data && today.data.sections && today.data.sections.Briefing;
+    var summary = prefs.briefing && (today.status === 'ready' || today.status === 'stale') ? brief : '';
+    return append(node('div', 'home-stage'), hero, append(node('div', 'home-console'), dock,
+      append(node('div', 'home-links'),
+        button('shortcut-today', 'Today', function () { c.go('today'); }, 'quiet-link'),
+        button('shortcut-home', 'Home Control', function () { c.go('homeControl'); }, 'quiet-link'),
+        button('shortcut-sports', 'Sports', function () { c.go('sports'); }, 'quiet-link'),
+        summary ? node('span', 'home-summary', summary) : null)));
   }
   function watch(c, view) {
     var prefs = c.prefs(), apps = c.device.apps.data, inputs = c.device.sources.data.slice();
-    var out = node('div');
+    var out = node('div', 'watch-stage');
     if (view === 'dock') {
       append(out, head('Edit dock', 'Choose up to eight installed apps. Apps appear in the order you pin them.'),
         actions(button('dock-default', 'Use automatic dock', function () { c.save({dock: [], dockConfigured: false}); }),
@@ -98,7 +101,7 @@
         if (prefs.inputPins.indexOf(String(entry.number)) >= 0) detail += ' · Favourite';
         return card('source-' + entry.number, prefs.aliases[entry.number] || entry.name, detail,
           function () { c.go('watch', 'input:' + entry.number); }, '↗');
-      })) : loadState(c, 'sources', 'HDMI inputs'),
+      }), 'source-shelf') : loadState(c, 'sources', 'HDMI inputs'),
       button('refresh-inputs', 'Refresh inputs', function () { c.loadDevice('sources'); })),
       section('Installed apps', apps.length ? grid(apps.map(function (app) { return appCard(c, app); }), 'dock') : loadState(c, 'apps', 'installed apps'),
         actions(button('refresh-apps', 'Refresh apps', function () { c.loadDevice('apps'); }),

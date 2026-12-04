@@ -88,3 +88,104 @@ details textarea {
 [hidden] {
   display: none !important;
 }
+
+@font-face {
+  font-family: Newsreader;
+  src: url('../assets/fonts/newsreader/Newsreader-Variable.ttf');
+  font-display: swap;
+}
+
+body {
+  background: #141a16;
+}
+
+main {
+  width: min(100%, 78rem);
+  max-width: none;
+  padding: 0;
+}
+
+.companion-intro {
+  min-height: 16rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 2rem 1.65rem 1.7rem;
+  background: linear-gradient(0deg, #121a15, rgba(18, 26, 21, .27)),
+    #283525 url('../assets/wallpapers/ridge.jpg') center 45%/cover;
+}
+
+.companion-intro a {
+  text-decoration: none;
+  font: 500 1.45rem/1 Newsreader, Georgia, serif;
+  color: #fff3d8;
+  align-self: flex-start;
+  margin-bottom: 1.7rem;
+}
+
+.companion-intro h1 {
+  margin: 0 0 .45rem;
+  font: 450 clamp(2.45rem, 6vw, 4.7rem)/.92 Newsreader, Georgia, serif;
+  letter-spacing: -.037em;
+}
+
+.companion-intro p {
+  max-width: 26rem;
+  margin: 0;
+  color: #eee5d2;
+  font-size: .94rem;
+}
+
+.companion-workspace {
+  padding: 1.75rem max(1.65rem, calc((100% - 34rem) / 2)) 3rem;
+}
+
+form > label {
+  color: #f7edda;
+}
+
+form > button[type="submit"] {
+  color: #202822;
+  font-weight: 650;
+  background: #efe4c9;
+}
+
+.companion-workspace input:not([type="checkbox"]),
+.companion-workspace select,
+.companion-workspace textarea,
+.companion-workspace button {
+  min-height: 2.65rem;
+  border: 0;
+  border-radius: .55rem;
+  padding: .65rem .85rem;
+}
+
+.companion-workspace details {
+  border-color: #445246;
+  margin: .65rem 0;
+  padding-top: .7rem;
+}
+
+.companion-workspace summary {
+  color: #f7edda;
+  font-weight: 570;
+  cursor: pointer;
+}
+
+@media (min-width: 800px) {
+  main {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    min-height: 100vh;
+  }
+  .companion-intro {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    justify-content: center;
+    padding: 4rem 3.25rem;
+  }
+  .companion-workspace {
+    padding: 4rem 3rem;
+  }
+}

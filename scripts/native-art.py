@@ -129,7 +129,9 @@ def upload(transport, data, records, persist, confirmation):
         raise ArtError('Upload journal is full. Reconcile its records before additional uploads.')
     existing = {item['content_id'] for item in catalogue(transport)}
     require_foreground(transport, confirmation)
-    records[digest] = {'status': 'pending'}
+    if len(existing) > 2048:
+        raise ArtError('The catalogue exceeds the bounded reconciliation journal.')
+    records[digest] = {'status': 'pending', 'before': sorted(existing)}
     persist(records)
     artwork = identifier(transport.upload(data, file_type='jpg'))
     if artwork in existing or not any(item['content_id'] == artwork for item in catalogue(transport)):
@@ -137,6 +139,22 @@ def upload(transport, data, records, persist, confirmation):
     records[digest] = {'status': 'verified', 'artwork': artwork}
     persist(records)
     return artwork
+
+
+def reconcile(transport, records, observed, persist, confirmation):
+    if confirmation != 'RECONCILE':
+        raise ArtError('Reconciliation requires the owner’s review of the TV catalogue.')
+    pending = [(digest, item) for digest, item in records.items() if item.get('status') == 'pending']
+    if len(pending) != 1 or not isinstance(pending[0][1].get('before'), list):
+        raise ArtError('The local journal does not provide one reconcilable upload baseline.')
+    digest, previous = pending[0]
+    observed = identifier(observed)
+    current = {item['content_id'] for item in catalogue(transport)}
+    if current - set(previous['before']) != {observed}:
+        raise ArtError('The catalogue change is ambiguous. Do not retry or delete artwork automatically.')
+    records[digest] = {'status': 'verified', 'artwork': observed, 'reconciled': True}
+    persist(records)
+    return observed
 
 
 def journal(path):
@@ -166,7 +184,7 @@ def client():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('operation', choices=['status', 'catalogue', 'mattes', 'select', 'matte', 'upload'])
+    parser.add_argument('operation', choices=['status', 'catalogue', 'mattes', 'select', 'matte', 'upload', 'reconcile'])
     parser.add_argument('argument', nargs='?')
     parser.add_argument('--matte-id')
     args = parser.parse_args()
@@ -201,15 +219,19 @@ def main():
                     raise ArtError('The TV did not confirm this matte in readback. Inspect the screen before retrying.')
                 print('Matte readback matched.')
             else:
-                if not args.argument:
-                    raise ArtError('Supply an authorised local JPEG file.')
                 path = directory / 'art-upload-journal.json'
                 if path.is_symlink():
                     raise ArtError('Upload journal must be a regular local file.')
                 records = json.loads(path.read_text()) if path.exists() else {}
-                with Path(args.argument).open('rb') as source:
-                    data = source.read(JPEG_LIMIT + 1)
-                print('Upload confirmed in catalogue:', upload(transport, data, records, journal(path), answer))
+                if args.operation == 'reconcile':
+                    approval = input('Verify the one new artwork visually and type RECONCILE: ')
+                    print('Local upload journal reconciled:', reconcile(transport, records, args.argument, journal(path), approval))
+                else:
+                    if not args.argument:
+                        raise ArtError('Supply an authorised local JPEG file.')
+                    with Path(args.argument).open('rb') as source:
+                        data = source.read(JPEG_LIMIT + 1)
+                    print('Upload confirmed in catalogue:', upload(transport, data, records, journal(path), answer))
         finally:
             signal.alarm(0)
             transport.close()

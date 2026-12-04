@@ -101,6 +101,16 @@ class ReleaseTests(unittest.TestCase):
             art.upload(tv, other, state, persist, 'ART MODE')
         self.assertEqual(len(tv.writes), 2)
 
+    def test_reconcile_accepts_one_reviewed_new_id_and_never_writes_tv(self):
+        tv = Art()
+        state = {'digest': {'status': 'pending', 'before': list(tv.items)}}
+        with self.assertRaisesRegex(ValueError, 'ambiguous'):
+            art.reconcile(tv, state, 'MY_003', lambda _: None, 'RECONCILE')
+        tv.items.append('MY_003')
+        self.assertEqual(art.reconcile(tv, state, 'MY_003', lambda _: None, 'RECONCILE'), 'MY_003')
+        self.assertTrue(state['digest']['reconciled'])
+        self.assertEqual(tv.writes, [])
+
     def test_physical_sdk_preflight_rejects_recovery_identity(self):
         settings = {'identity': {'package_id': release.LEGACY}, 'sdk_path': ROOT}
         with self.assertRaisesRegex(ValueError, 'separate'):

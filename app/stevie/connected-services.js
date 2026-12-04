@@ -25,26 +25,34 @@
       if (!item.remote) { image.src = full ? item.image : item.thumbnail; return; }
       image.referrerPolicy = 'no-referrer';
       var url = full ? item.image : item.thumbnail;
-      if (bridge.paired()) {
-        images.read(url, online).then(function (blob) {
+      function unavailable() {
+        image.alt = online ? 'Artwork image unavailable' : 'Artwork unavailable offline';
+        image.setAttribute('data-art-unavailable', '');
+      }
+      function direct(candidate, fallback) {
+        if (!online) { unavailable(); return; }
+        image.onerror = fallback;
+        image.src = candidate;
+      }
+      function load(candidate, retry) {
+        var fallback = retry && full && candidate !== item.thumbnail ?
+          function () { load(item.thumbnail, false); } : unavailable;
+        if (!bridge.paired()) {
+          direct(candidate, fallback);
+          return;
+        }
+        images.read(candidate, online).then(function (blob) {
           if (!document.documentElement.contains(image)) return;
           var local = window.URL.createObjectURL(blob);
           function release() { window.URL.revokeObjectURL(local); }
-          image.addEventListener('load', release);
-          image.addEventListener('error', release);
+          image.onload = release;
+          image.onerror = function () { release(); direct(candidate, fallback); };
           image.src = local;
         }).catch(function () {
-          if (online && document.documentElement.contains(image)) image.src = url;
-          else image.alt = 'Artwork unavailable offline';
-        });
-      } else if (online) image.src = url;
-      else image.alt = 'Artwork unavailable offline';
-      if (full && url !== item.thumbnail) {
-        image.addEventListener('error', function smaller() {
-          image.removeEventListener('error', smaller);
-          if (online) image.src = item.thumbnail;
+          if (document.documentElement.contains(image)) direct(candidate, fallback);
         });
       }
+      load(url, true);
     }
     return {bridge: bridge, life: life, images: images, museum: gallery, connect: connected, attach: attach};
   }
