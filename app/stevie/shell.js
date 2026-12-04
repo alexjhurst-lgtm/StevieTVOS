@@ -110,7 +110,7 @@
       nav.appendChild(R.append(R.node('div', 'wordmark'), R.node('span', 'monogram', 'S'),
         R.node('strong', 'nav-label', 'StevieTVOS')));
       Stevie.routes.list.forEach(function (route) {
-        var navButton = R.button('nav-' + route[0], '', function () { select(route[0]); });
+        var navButton = R.button('nav-' + route[0], '', function (event) { select(route[0], event.detail === 0); });
         navButton.setAttribute('data-group', 'rail');
         navButton.setAttribute('aria-label', route[1]);
         var glyph = R.node('span', 'glyph', route[2]);
@@ -128,6 +128,7 @@
       selectedRoute.setAttribute('aria-current', 'page');
     }
     var main = R.node('main', 'content');
+    main.tabIndex = -1;
     main.setAttribute('aria-label', Stevie.routes.list.filter(function (route) { return route[0] === current.id; })[0][1]);
     R.append(main, R.append(R.node('div', 'topline'),
       R.append(R.node('div', 'header-identity'),
@@ -155,7 +156,7 @@
     if (!isInScope(target, scope)) {
       target = scope.querySelector('[data-primary]') ||
         (overlay ? scope.querySelector('[data-focus]') : main.querySelector('[data-focus]')) ||
-        document.getElementById('nav-' + current.id);
+        main;
     }
     if (target) target.focus({preventScroll: true});
     if (overlay && overlay.type === 'viewer') wakeViewer();
@@ -204,7 +205,7 @@
     render(preferred || firstFocus() || 'route-entry');
     prepare(id);
   }
-  function select(id) {
+  function select(id, keepRailFocus) {
     if (current.id === id && !current.view) {
       var start = root.querySelector('main [data-primary], main [data-focus]');
       if (start) start.focus();
@@ -212,7 +213,7 @@
     }
     // Global navigation establishes a fresh branch rooted at Home.
     history = id === 'home' ? [] : [{id: 'home', view: '', focus: focusMemory.home || 'home-hdmi', scroll: 0}];
-    activate(id, '', 'nav-' + id, false);
+    activate(id, '', keepRailFocus ? 'nav-' + id : '', false);
   }
   function go(id, view) {
     activate(id, view, '', true);
