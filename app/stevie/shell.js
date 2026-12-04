@@ -99,31 +99,49 @@
     var prefs = store.get();
     root.setAttribute('data-contrast', String(prefs.contrast));
     root.setAttribute('data-motion', prefs.motion);
-    root.textContent = '';
-    var shell = R.node('div', 'shell layout-' + prefs.layout);
-    var nav = R.node('nav', 'rail');
-    nav.setAttribute('aria-label', 'Main navigation');
-    var wordmark = R.append(R.node('div', 'wordmark'), R.node('span'), document.createTextNode('StevieTVOS'));
-    nav.appendChild(wordmark);
-    Stevie.routes.list.forEach(function (route) {
-      var navButton = R.button('nav-' + route[0], '', function () { select(route[0]); });
-      navButton.setAttribute('data-group', 'rail');
-      if (route[0] === current.id) navButton.setAttribute('aria-current', 'page');
-      var glyph = R.node('span', 'glyph', route[2]);
-      glyph.setAttribute('aria-hidden', 'true');
-      nav.appendChild(R.append(navButton, glyph, document.createTextNode(route[1])));
-    });
-    nav.appendChild(R.node('div', 'rail-footer', '↑ ↓ Navigate   ·   OK Select'));
+    var shell = root.querySelector('.shell');
+    var nav = shell && shell.querySelector('.rail');
+    var previousOverlay = root.querySelector('.dialog, .viewer');
+    if (previousOverlay) root.removeChild(previousOverlay);
+    if (!shell) {
+      shell = R.node('div', 'shell');
+      nav = R.node('nav', 'rail');
+      nav.setAttribute('aria-label', 'Main navigation');
+      nav.appendChild(R.append(R.node('div', 'wordmark'), R.node('span', 'monogram', 'S'),
+        R.node('strong', 'nav-label', 'StevieTVOS')));
+      Stevie.routes.list.forEach(function (route) {
+        var navButton = R.button('nav-' + route[0], '', function () { select(route[0]); });
+        navButton.setAttribute('data-group', 'rail');
+        navButton.setAttribute('aria-label', route[1]);
+        var glyph = R.node('span', 'glyph', route[2]);
+        glyph.setAttribute('aria-hidden', 'true');
+        nav.appendChild(R.append(navButton, glyph, R.node('span', 'nav-label', route[1])));
+      });
+      nav.appendChild(R.node('div', 'rail-footer nav-label', '↑ ↓ Browse · OK Select'));
+      R.append(root, R.append(shell, nav));
+    }
+    shell.className = 'shell route-' + current.id + ' layout-' + prefs.layout;
+    var previousRoute = nav.querySelector('[aria-current="page"]');
+    var selectedRoute = document.getElementById('nav-' + current.id);
+    if (previousRoute !== selectedRoute) {
+      if (previousRoute) previousRoute.removeAttribute('aria-current');
+      selectedRoute.setAttribute('aria-current', 'page');
+    }
     var main = R.node('main', 'content');
     main.setAttribute('aria-label', Stevie.routes.list.filter(function (route) { return route[0] === current.id; })[0][1]);
     R.append(main, R.append(R.node('div', 'topline'),
-      R.node('span', 'kicker', platform.mode === 'simulator' ?
-        (c.online() ? 'Browser simulator' : 'Browser simulator · Offline') : (c.online() ? '' : 'Offline')),
+      R.append(R.node('div', 'header-identity'),
+        R.node('span', 'header-brand', 'StevieTVOS'),
+        platform.mode === 'simulator' || !c.online() ? R.node('span', 'simulator-label', platform.mode === 'simulator' ?
+          (c.online() ? 'Browser simulator' : 'Browser simulator · Offline') : 'Offline') : null),
       prefs.clock ? R.node('time') : null));
     var banner = R.node('div', 'notice', notice);
     banner.setAttribute('role', 'status');
     R.append(main, banner, Stevie.routes.render(c, current));
-    R.append(root, R.append(shell, nav, main));
+    if (old) shell.replaceChild(main, old);
+    else shell.appendChild(main);
+    shell.removeAttribute('aria-hidden');
+    shell.style.visibility = '';
     main.scrollTop = current.scroll || top;
     current.scroll = 0;
     if (overlay) {
@@ -140,6 +158,7 @@
         document.getElementById('nav-' + current.id);
     }
     if (target) target.focus({preventScroll: true});
+    if (overlay && overlay.type === 'viewer') wakeViewer();
     if (target && (preferred || active !== target.id) && main.contains(target)) {
       target.scrollIntoView({block: 'nearest'});
     }
@@ -277,9 +296,13 @@
     if (id === 'gallery' && current.view === 'favourites' && !feeds.galleryFavourites) loadProvider('galleryFavourites');
     if (id === 'gallery' && current.view === 'history') loadProvider('galleryHistory');
     if (id === 'gallery' && museumView && !feeds.museum) loadProvider('museum');
-    if (['today', 'homeControl', 'connect'].indexOf(id) >= 0 && feeds[id]) loadProvider(id);
+    var prefs = store.get();
+    var briefing = prefs.briefing && (prefs.weatherLocation || prefs.reminders.length || prefs.calendarFeeds && services.bridge.paired());
+    if (id === 'home' && briefing && !feeds.today) loadProvider('today');
     if (providers[id] && !feeds[id]) loadProvider(id);
-    if (id === 'settings') {
+    else if (id === 'today' && briefing || id === 'homeControl' && services.bridge.paired() ||
+      id === 'connect' && services.bridge.paired() !== (feed(id).status === 'ready')) loadProvider(id);
+    if (id === 'settings' && current.view === 'integrations') {
       Object.keys(providers).forEach(function (name) {
         if (name !== 'gallery' && name !== 'galleryFavourites' && name !== 'galleryHistory' && name !== 'ambient' && name !== 'museum' && !feeds[name]) loadProvider(name);
       });
@@ -293,13 +316,17 @@
     var token = (feedTokens[id] || 0) + 1;
     feedTokens[id] = token;
     feeds[id] = {status: 'loading', data: null, message: 'Checking provider availability…'};
-    if (!overlay && (current.id === route || current.id === 'settings')) render();
+    function visible() {
+      return !overlay && (current.id === route || current.id === 'settings' && current.view === 'integrations' ||
+        current.id === 'home' && id === 'today');
+    }
+    if (visible()) render();
     var query = id === 'museum' ? {search: search, cursor: pages[museumIndex], category: category, limit: 12} :
       {search: id === 'gallery' ? search : '', cursor: null, limit: 24};
     Stevie.providers.read(providers[id], query, c.online()).then(function (result) {
       if (feedTokens[id] !== token) return;
       feeds[id] = result;
-      if (!overlay && (current.id === route || current.id === 'settings')) render();
+      if (visible()) render();
     });
   }
   function searchGallery(value) {
@@ -418,6 +445,7 @@
   function closeOverlay() {
     var focus = overlay.returnTo;
     overlay = null;
+    clearTimeout(viewerTimer);
     stopAudio();
     render(focus);
   }
@@ -448,6 +476,17 @@
     if (!pool || !c.online() || !services.bridge.paired()) return;
     var next = pool.filter(function (choice) { return choice.remote && choice.id !== item.id; })[0];
     if (next) services.images.read(next.image).catch(function () {});
+  }
+  var viewerTimer;
+  function wakeViewer() {
+    if (!overlay || overlay.type !== 'viewer') return;
+    var viewer = root.querySelector('.viewer');
+    if (!viewer) return;
+    clearTimeout(viewerTimer);
+    viewer.classList.remove('viewer-idle');
+    viewerTimer = setTimeout(function () {
+      if (root.contains(viewer)) viewer.classList.add('viewer-idle');
+    }, 7000);
   }
   function display(item, options) {
     options = options || {};
@@ -562,7 +601,12 @@
       R.button('key-clear', 'Clear', function () { update(''); }),
       R.button('key-done', 'Done', confirm, 'primary'), cancel)));
   }
+  root.addEventListener('mousemove', wakeViewer);
   document.addEventListener('keydown', function (event) {
+    var viewer = overlay && overlay.type === 'viewer' && root.querySelector('.viewer');
+    var idle = viewer && viewer.classList.contains('viewer-idle');
+    if (viewer) wakeViewer();
+    if (idle && (event.key === 'Enter' || event.keyCode === 13)) { event.preventDefault(); return; }
     var directions = {ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', 37: 'left', 38: 'up', 39: 'right', 40: 'down'};
     var direction = directions[event.key] || directions[event.keyCode];
     var scope = overlay ? root.lastChild : root;
@@ -612,6 +656,7 @@
   function tick() { clock(); runRotation(); setTimeout(tick, 15000); }
   services.images.resize(store.get().cacheQuota * 1048576);
   render('home-hdmi');
+  prepare('home');
   tick();
   loadDevice('apps');
   loadDevice('sources');

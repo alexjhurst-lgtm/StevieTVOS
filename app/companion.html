@@ -10,9 +10,12 @@
 </head>
 <body>
 <main>
+<header class="companion-intro">
 <a href="./stevie.html">StevieTVOS</a>
 <h1>Companion settings</h1>
-<p>Pair with the local bridge to stage display and accessibility preferences for review on the screen.</p>
+<p>Choose what appears on your screen and review your changes on the TV.</p>
+</header>
+<section class="companion-workspace" aria-label="Screen configuration">
 <form id="pair">
 <label for="code">Companion pairing code</label>
 <input id="code" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" autocomplete="off" required>
@@ -59,6 +62,7 @@
 <button type="button" id="disconnect">Disconnect</button>
 </form>
 <p id="result" role="status"></p>
+</section>
 </main>
 <script src="stevie/state.js"></script>
 <script src="stevie/catalogue.js"></script>

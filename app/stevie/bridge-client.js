@@ -9,16 +9,26 @@
         window.location.protocol === 'https:' || /^localhost$|^127\.0\.0\.1$/.test(window.location.hostname);
     }
     function route(name) { return endpoint + '/api/stevie/' + name; }
-    function paired() { return !!token && Date.now() < expires; }
+    function paired() {
+      if (token && Date.now() >= expires) { token = ''; expires = 0; }
+      return !!token;
+    }
+    function authenticated(url, type, options) {
+      var active = token;
+      return request(url, type, options).catch(function (error) {
+        if (error.status === 401 && active === token) { token = ''; expires = 0; generation += 1; }
+        throw error;
+      });
+    }
     function read(resource) {
       if (!paired()) return Promise.reject(new Error('Pair first'));
-      return request(route(resource), 'json', {headers: {Authorization: 'Bearer ' + token}, maximum: 262144});
+      return authenticated(route(resource), 'json', {headers: {Authorization: 'Bearer ' + token}, maximum: 262144});
     }
     return {
       available: available, paired: paired, read: read,
       homeCommand: function (entity, action) {
         if (!paired()) return Promise.reject(new Error('Pair first'));
-        return request(route('home-command'), 'json', {method: 'POST',
+        return authenticated(route('home-command'), 'json', {method: 'POST',
           headers: {Authorization: 'Bearer ' + token, 'Content-Type': 'application/json'},
           body: JSON.stringify({entity: entity, action: action, confirmed: true}), maximum: 4096});
       },
@@ -46,7 +56,7 @@
       },
       image: function (url, type, options) {
         if (!paired()) return request(url, type, options);
-        return request(route('image') + '?source=' + encodeURIComponent(url), type, {
+        return authenticated(route('image') + '?source=' + encodeURIComponent(url), type, {
           headers: {Authorization: 'Bearer ' + token}, maximum: options.maximum
         });
       }

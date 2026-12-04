@@ -84,7 +84,8 @@
     var definition = connected[id], response = c.feed(id);
     var data = response.data || {};
     var entries = data.sections || {};
-    var out = append(node('div'), head(definition.title, definition.description), Stevie.gallery.providerState(c, id, response));
+    var out = append(node('div', 'editorial-stage editorial-' + id), head(definition.title, definition.description));
+    if (response.status !== 'ready' || id !== 'today') append(out, Stevie.gallery.providerState(c, id, response));
     if (view) {
       var chosen = definition.sections[Number(view)];
       if (chosen) {
@@ -112,10 +113,17 @@
       }
       return append(out, actions(button('integration-back', 'Back', c.back)));
     }
-    return append(out, grid(definition.sections.map(function (entry, index) {
-      return card('integration-' + index, entry[0], entries[entry[0]] || entry[1],
-        function () { c.go(id, String(index)); });
-    })), controls(c, id), actions(button('integration-settings', 'Integration settings', function () { c.go('settings', 'integrations'); })));
+    var moduleRows = definition.sections.map(function (entry, index) {
+      if (response.status === 'unavailable' && index > 0) return null;
+      if (id === 'today' && index === 1 && !(data.rows && data.rows.Calendar && data.rows.Calendar.length) && /^Import/.test(entries.Calendar || '')) return null;
+      if (id === 'today' && index === 3 && !c.prefs().briefing) return null;
+      var title = response.status === 'unavailable' && id !== 'connect' ? entry[0] + ' setup' : entry[0];
+      var detail = response.status === 'unavailable' ? '' : entries[entry[0]] || entry[1];
+      if (id === 'today' && index === 0) detail = detail.split(' · Open-Meteo')[0];
+      return card('integration-' + index, title, detail, function () { c.go(id, String(index)); });
+    }).filter(Boolean);
+    return append(out, grid(moduleRows, 'editorial-rows'), controls(c, id),
+      actions(button('integration-settings', 'Integration settings', function () { c.go('settings', 'integrations'); })));
   }
   Stevie.integrations = {render: integration, definitions: connected};
 }());

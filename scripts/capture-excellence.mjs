@@ -1,0 +1,100 @@
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+import {join, resolve} from 'node:path';
+import {openPreview} from './browser.mjs';
+
+const destination = process.argv[2] || '.local/qa/wp04-visual';
+const folder = resolve(destination);
+const preview = await openPreview({publicFonts: true});
+const base = preview.baseURL + '/home/stevie.html';
+const routes = ['home', 'watch', 'gallery', 'today', 'sports', 'homeControl', 'ambient', 'memories', 'connect', 'settings'];
+const localDate = Date.parse('2026-12-03T16:22:00Z');
+const byId = (page, id) => page.locator('[id="' + id + '"]');
+
+async function capture(page, name) {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    const images = [...document.images].filter(image => image.getBoundingClientRect().top < innerHeight && image.src);
+    await Promise.all(images.map(image => image.decode().catch(() => {})));
+  });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), page.viewportSize().width);
+  assert.equal(await page.evaluate(() => {
+    const active = document.activeElement;
+    if (!active?.matches('button[data-focus]')) return false;
+    const box = active.getBoundingClientRect();
+    return box.width > 0 && box.height > 0 && box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight;
+  }), true, name + ' visible focus');
+  if (name.endsWith('-home') || name.endsWith('-gallery')) {
+    const design = await page.evaluate(() => {
+      if (!document.querySelector('link[href="stevie/experience.css"]')) return null;
+      const section = document.querySelector('.hero, .gallery-grid');
+      const lead = document.querySelector('.gallery-grid .picture');
+      const width = section?.getBoundingClientRect().width || 0;
+      return {width, rail: document.querySelector('.rail').getBoundingClientRect().width,
+        artwork: lead?.getBoundingClientRect().width || 0};
+    });
+    if (design) {
+      assert.ok(design.width > page.viewportSize().width * .83, name + ' retains a wide artwork surface');
+      assert.ok(design.rail < page.viewportSize().width * .066, name + ' keeps the rail quiet');
+      if (name.endsWith('-gallery')) assert.ok(design.artwork > design.width * .55, name + ' leads with large artwork');
+    }
+  }
+  await page.screenshot({path: join(folder, name + '.jpg'), type: 'jpeg', quality: 83, animations: 'disabled'});
+}
+
+await mkdir(folder, {recursive: true});
+try {
+  for (const width of [1920, 3840]) {
+    const context = await preview.browser.newContext({viewport: {width, height: width * 9 / 16},
+      timezoneId: 'Europe/London', locale: 'en-GB', reducedMotion: 'reduce'});
+    try {
+      await context.route('**/*', route => {
+        if (route.request().url().startsWith(preview.baseURL)) return route.continue();
+        if (route.request().url().startsWith('https://api.open-meteo.com/')) {
+          return route.fulfill({headers: {'Access-Control-Allow-Origin': '*'}, json: {
+            current: {temperature_2m: 12, weather_code: 2},
+            daily: {time: ['2026-12-03', '2026-12-04'], temperature_2m_min: [7, 6],
+              temperature_2m_max: [12, 14], weather_code: [2, 0]}
+          }});
+        }
+        return route.abort();
+      });
+      const page = await context.newPage();
+      await page.clock.setFixedTime(localDate);
+      await page.goto(base);
+      await byId(page, 'app-demo.cinema').waitFor();
+      for (const name of routes) {
+        await byId(page, 'nav-' + name).click();
+        if (name === 'gallery' || name === 'ambient') await byId(page, 'picture-misty').waitFor();
+        if (name === 'watch') await byId(page, 'source-1').waitFor();
+        if (name !== 'home') await page.keyboard.press('ArrowRight');
+        await capture(page, width + '-' + name);
+      }
+      await page.evaluate(() => localStorage.setItem('stevietvos.preferences', JSON.stringify({
+        version: 3, data: {weatherLocation: '51.5,-0.2', reminders: ['Synthetic reminder'], redact: true}
+      })));
+      await page.reload();
+      await byId(page, 'nav-today').click();
+      await page.waitForFunction(() => document.querySelector('main').innerText.includes('12 °C'));
+      await page.keyboard.press('ArrowRight');
+      await capture(page, width + '-today-configured');
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, 'onLine', {get: () => false, configurable: true});
+        window.dispatchEvent(new Event('offline'));
+      });
+      await byId(page, 'nav-gallery').click();
+      await byId(page, 'picture-misty').waitFor();
+      await page.keyboard.press('ArrowRight');
+      await capture(page, width + '-gallery-offline');
+      await page.goto(base + '?simulateFailure=apps,sources');
+      await byId(page, 'nav-watch').click();
+      await byId(page, 'retry-sources').waitFor();
+      await page.keyboard.press('ArrowRight');
+      await capture(page, width + '-watch-error');
+    } finally {
+      await context.close();
+    }
+  }
+} finally {
+  await preview.close();
+}

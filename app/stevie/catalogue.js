@@ -48,6 +48,13 @@
       width: national ? row[6] : null, height: national ? row[7] : null, remote: true
     };
   }
+  function landscapeRank(row) {
+    if (!isNGA(row) || !row[6] || !row[7]) return 1;
+    if (row[6] < row[7]) return 0;
+    var ratio = row[6] / row[7];
+    if (ratio >= 1.45 && ratio <= 2.15 && row[6] >= 3840 && row[7] >= 2160) return 4;
+    return ratio >= 1.35 && ratio <= 2.4 ? 3 : 2;
+  }
   function search(rows, query) {
     var terms = (query.search || '').toLowerCase().trim().split(/\s+/);
     var category = query.category, ids = query.ids, byId = Object.create(null);
@@ -59,6 +66,12 @@
       var searchable = (row.slice(2, 6).join(' ') + ' ' + theme(row)).toLowerCase();
       return terms.every(function (term) { return searchable.indexOf(term) >= 0; });
     });
+    if (category === 'Landscapes') {
+      // Keep source order within each aspect/size class, including on older Tizen engines.
+      var ranks = [[], [], [], [], []];
+      matched.forEach(function (row) { ranks[landscapeRank(row)].push(row); });
+      matched = ranks[4].concat(ranks[3], ranks[2], ranks[1], ranks[0]);
+    }
     return {items: matched.slice(offset, offset + limit).map(artwork), total: matched.length,
       nextCursor: offset + limit < matched.length ? String(offset + limit) : null};
   }

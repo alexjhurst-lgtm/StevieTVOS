@@ -24,7 +24,12 @@
         xhr.setRequestHeader(name, options.headers[name]);
       });
       xhr.onload = function () {
-        if (xhr.status < 200 || xhr.status > 299) { reject(new Error('HTTP ' + xhr.status)); return; }
+        if (xhr.status < 200 || xhr.status > 299) {
+          var error = new Error('HTTP ' + xhr.status);
+          error.status = xhr.status;
+          reject(error);
+          return;
+        }
         resolve(xhr.response);
       };
       xhr.onerror = xhr.ontimeout = function () { reject(new Error('The source did not respond')); };

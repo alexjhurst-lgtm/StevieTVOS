@@ -21,8 +21,8 @@
       ['diagnostics', 'Diagnostics', 'Platform capabilities'],
       ['recovery', 'Recovery', 'Reset or open CleanFrame']
     ];
-    var out = node('div');
-    if (!view) return append(out, head('Settings', 'Make the interface work for your household.'), grid(pages.map(function (page) {
+    var out = node('div', 'settings-stage');
+    if (!view) return append(out, head('Settings', 'Make the screen your own.'), grid(pages.map(function (page) {
       return card('settings-' + page[0], page[1], page[2], function () { c.go('settings', page[0]); });
     }), 'setting-list'));
     var page = pages.filter(function (entry) { return entry[0] === view; })[0];
